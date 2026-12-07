@@ -105,7 +105,7 @@ The rules are simple, and once you know them, you can predict every run:
 4. An agent is not re-triggered by its own output alone. It needs one of its inputs to be written again.
 5. It stops when the exit condition is true, when the invocation budget is spent, or when nobody can run anymore (a stable state).
 
-So in the maze, once the scope is seeded (more on that in a minute), Sniff goes first and says the scent splits at the entrance. That writes `Scent`, which wakes up Zoom and Dig together. Dig finds a rabbit burrow, a dead end. Zoom finds hoof prints heading for the middle. Both reports wake Sniff again, who now says the trail leads to the middle. That wakes Zoom, who runs there and shouts "FOUND:". That order (Sniff, then Zoom and Dig together, then Sniff, then Zoom) is written nowhere in the code.
+So in the maze, once the scope is seeded (more on that in a minute), Sniff goes first and says the scent splits at the entrance. That writes `Scent`, which wakes up Zoom and Dig together. Dig finds a rabbit burrow, a dead end. Zoom finds hoof prints heading for the middle. Both reports wake Sniff again, who now says the trail leads to the middle. That wakes Zoom, who runs there and shouts "FOUND:".
 
 Honestly, when I discovered this pattern, I was a bit surprised. I had never thought about letting the state drive the agents like that. It's fun to watch, with the scope updating at every step and puppies lighting up two at a time. It's also when you realize how little control you have over what happens.
 
@@ -121,7 +121,7 @@ var result = search.invoke(mission,
         "(nothing yet, we have just walked in)");  // Burrows
 ```
 
-Don't be tempted to seed them with an empty string. For the scope, a blank string is the same as no value at all, so Sniff still wouldn't run and you'd be back at square one.
+Don't be tempted to seed them with an empty string. For the scope, a blank string is the same as no value at all, so Sniff still wouldn't run and you'd fall straight back into the same trap.
 
 The second trap is the exit condition. In an earlier version of this demo, my exit condition checked whether a peer's own output key existed, something like `scope -> scope.hasState(Scent.class)`. It reads well: "stop when we have a scent". Except the scent exists the moment Sniff has spoken once. The search ended after one turn, very confident and with no goat. The predicate has to read what's inside the key:
 
@@ -139,7 +139,7 @@ One more detail that matters: when `P2PPlanner` reaches its maximum invocations,
 
 ### When to Use Peer-to-Peer
 
-This pattern fits when several agents work on the same problem and each one's findings can inspire the others: collaborative research, exploring a problem from several angles, or anything where you hope some ideas will emerge that nobody would have reached alone. That's what we do in a good brainstorming session, and it maps quite naturally.
+This pattern fits when several agents work on the same problem and each one's findings can inspire the others: collaborative research, exploring a problem from several angles, or anything where you hope some ideas will emerge that nobody would have reached alone. That's what we do in a good brainstorming session.
 
 It's not a silver bullet, though. First, it's chatty: every change wakes every listener. If Zoom's and Dig's reports land a moment apart, Sniff can run once for each, and in a bigger system you can end up with ten agents running in parallel, writing ten updates, waking ten agents again. Tokens are not free, so budget the invocations and watch them.
 
@@ -225,7 +225,7 @@ var teacher = ConflictResolutionStrategy.agentWithName("Dig")
         .or(ConflictResolutionStrategy.declarationOrder());
 ```
 
-There's also `agentOfType(...)`, and versions of both that only apply when a condition on the scope is true. And since it's a functional interface, you can write whatever you want. Let's say you want every agent to get the same amount of speaking time: keep a count of how many times each one has been picked and choose the one that has spoken least. That's a lambda of `(scope, candidates) -> ...` and some good old Java.
+There's also `agentOfType(...)`, and versions of both that only apply when a condition on the scope is true. And since it's a functional interface, you can write whatever you want. Let's say you want every agent to get the same amount of speaking time: keep a count of how many times each one has been picked and choose the one that has spoken least. That's a lambda of `(scope, candidates) -> ...` and some plain Java.
 
 Compared to peer-to-peer, this gives you back some control. Agents run one at a time, so there are no concurrent writes, and the order follows a rule you wrote. Each agent also fires once, and only becomes eligible again when one of its inputs is rewritten, so the board doesn't keep re-running the same contributor for nothing.
 
@@ -241,7 +241,7 @@ So treat "the planner stopped" and "the goal was reached" as two different thing
 
 This pattern is a good fit when a problem is solved by specialists adding pieces to a shared picture: technical diagnosis, incident response ("you look at the logs first, then you check the database"), investigations like our sausage heist. It's also often presented for constraint-solving workflows. You can do some of that with it, but if you have a real constraint-solving problem, look at a tool built for it, like [Timefold](https://timefold.ai/). It's still AI, just not an LLM.
 
-The catch is that your strategy becomes your bottleneck. The whole system's behavior depends on who you pick, and a bad strategy can make you go around in circles or never call on the agent holding the clue that matters. It's also slower than peer-to-peer, since one agent at a time means no parallelism: you trade speed for control.
+The catch is that your strategy becomes your bottleneck. The whole system's behavior depends on who you pick, and a bad strategy can make you go around in circles or never call on the agent holding the clue that matters. It's also slower than peer-to-peer, since one agent at a time means no parallelism.
 
 ## Peer-to-Peer or Blackboard?
 
