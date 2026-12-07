@@ -23,18 +23,18 @@ If those don't ring a bell, the [previous article](/posts/langchain4j-agentic-wo
 
 Peer-to-peer and blackboard give a fourth answer: the state decides. Each agent declares what it needs as inputs. When those inputs are in the scope, the agent can run. When it runs, it writes its output to the scope, and that output might be exactly what another agent was waiting for. You never write the order anywhere; it comes from which agent reads which key.
 
-Both patterns live in a separate module, so you need two dependencies. The workflows only need the first one, so it's an easy one to forget. I wrote this against 1.22.0-beta32. The module is still in beta and moves fast, so check for the latest version:
+Both patterns live in a separate module, so you need two dependencies. The workflows only need the first one, so it's an easy one to forget. I wrote this against 1.24.1-beta34. The module is still in beta and moves fast, so check for the latest version:
 
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-agentic</artifactId>
-    <version>1.22.0-beta32</version>
+    <version>1.24.1-beta34</version>
 </dependency>
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-agentic-patterns</artifactId>
-    <version>1.22.0-beta32</version>
+    <version>1.24.1-beta34</version>
 </dependency>
 ```
 
@@ -120,6 +120,8 @@ var result = search.invoke(mission,
         "(nothing yet, we have just walked in)",   // Clearing
         "(nothing yet, we have just walked in)");  // Burrows
 ```
+
+Don't be tempted to seed them with an empty string. For the scope, a blank string is the same as no value at all, so Sniff still wouldn't run and you'd be back at square one.
 
 The second trap is the exit condition. In an earlier version of this demo, my exit condition checked whether a peer's own output key existed, something like `scope -> scope.hasState(Scent.class)`. It reads well: "stop when we have a scent". Except the scent exists the moment Sniff has spoken once. The search ended after one turn, very confident and with no goat. The predicate has to read what's inside the key:
 
@@ -210,7 +212,7 @@ Investigation investigation = AgenticServices.plannerBuilder(Investigation.class
 
 I registered the agents backwards on purpose, Zao first. If that list were the order, Zao would rule on an empty board. It isn't. Zao can't act until both clues are there, so the list is only used as a tie-break among the agents that are able to act at that moment.
 
-Here, `hasState(Culprit.class)` is the right goal: the only agent that writes `Culprit` is the one who reads all the evidence. Same check that bit me in the maze, but here the key existing *is* the answer. If you don't pass a goal predicate at all, `BlackboardPlanner` uses exactly that by default: stop when the planner's output key is in the scope.
+Here, `hasState(Culprit.class)` is the right goal: the only agent that writes `Culprit` is the one who reads all the evidence. Same check that bit me in the maze, but here the key existing *is* the answer. If you don't pass a goal predicate at all, `BlackboardPlanner` uses exactly that by default: stop when the planner's output key is in the scope. And if you give it neither a goal predicate nor an output key, it refuses to run and throws an `AgenticSystemConfigurationException`, since it would have no way to know when the work is done.
 
 ### The Conflict Resolution Strategy
 
