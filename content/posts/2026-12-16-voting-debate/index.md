@@ -10,7 +10,7 @@ Let's imagine a Saturday at home. Pizza or pasta? My daughter votes, my wife vot
 
 When you put several agents in front of the same question, you have exactly the same problem. You need a rule that says how all their answers become a single decision, and that rule matters more than you would think.
 
-This post is part of a series based on my three-hour deep dive on LangChain4j at Devoxx Belgium 2026. The workflow basics (sequence, loop, parallel, conditional), the goal-oriented planner and the supervisor are already covered in [LangChain4j Agentic Workflows: From AI Calls to Multi-Agent Systems in Java](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/). The [previous article](/posts/when-the-state-is-the-boss-peer-to-peer-and-blackboard-agents-with-langchain4j/) was about agents driven by the shared state. Here, we go to what I called the political side of agentic patterns on stage: voting and debate. You probably know both already. You've lived them, in a meeting room or at an election.
+This post is part of a series based on my [three-hour deep dive on LangChain4j at Devoxx Belgium 2026](https://www.youtube.com/watch?v=IXcQYp51PLM). The workflow basics (sequence, loop, parallel, conditional), the goal-oriented planner and the supervisor are already covered in [LangChain4j Agentic Workflows: From AI Calls to Multi-Agent Systems in Java](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/). The [previous article](/posts/when-the-state-is-the-boss-peer-to-peer-and-blackboard-agents-with-langchain4j/) was about agents driven by the shared state. Here, we move on to what I called the political side of agentic patterns on stage: voting and debate. You probably know both already. You've lived them, in a meeting room or at an election.
 
 All the code comes from the talk demo, a rescue team of puppies working in a small town called Barkville. The repository is on GitHub: [deep-dive-langchain4j-devoxx-2026](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026).
 
@@ -294,7 +294,7 @@ ConvergenceStrategy samePosition = answers -> answers.stream()
 
 ### When does debate make sense?
 
-- Risk analysis: make the case against an option get said out loud before you pick it. Ask a single agent and it picks a side and rationalizes it.
+- Risk analysis: make sure someone argues against an option before you pick it. Ask a single agent and it picks a side and rationalizes it.
 - Architecture decisions: give one agent the product owner's point of view, one the architect's, one the developer's and one the tester's, and let them debate. We already do this when we write prompts with personas. Here you can build it in Java with LangChain4j.
 - Investment analysis: a bull and a bear, and a judge. Again, do what you want with your money. I'm not responsible for that.
 
@@ -321,4 +321,4 @@ Three things to remember, only three:
 
 Thanks to Mario Fusco, who builds these patterns in LangChain4j and joined the Q&A at Devoxx with some fresh news. As he said at the end of the session, all these patterns are implementations of the same `Planner` interface and live in the `langchain4j-agentic-patterns` module, so if you build a pattern that's missing, please contribute it back.
 
-The full demo, voters, debaters, the lake party and everything else, is in the [deep-dive-langchain4j-devoxx-2026](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026) repository. It runs on a local model, so you don't need any API key. Go play with it, and let me know which strategy your puppies end up with.
+The full demo, voters, debaters, the lake party and everything else, is in the [deep-dive-langchain4j-devoxx-2026](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026) repository. It runs on a local model, so you don't need any API key. Go play with it, and let me know which strategy your puppies end up with. And if you want to see the vote and the debate live, the [recording of the Devoxx session](https://www.youtube.com/watch?v=IXcQYp51PLM) is on YouTube, and the [slides](https://speakerdeck.com/magnette/devoxxbe-from-ai-to-agent-a-field-guide-to-agentic-patterns-in-langchain4j) are online too.
