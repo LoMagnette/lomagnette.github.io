@@ -1,6 +1,6 @@
 ---
 title: "When the State Is the Boss: Peer-to-Peer and Blackboard Agents with LangChain4j"
-description: "Two LangChain4j agentic patterns where nobody is in charge: peer-to-peer agents that wake up when the data they listen to changes, and a blackboard where specialists contribute one at a time. Real code, the traps I fell into, and when to use them."
+description: "Two LangChain4j agentic patterns where nobody is in charge: peer-to-peer and blackboard agents, with real code, the traps I fell into, and when to use them."
 tags: [java, langchain4j, ai]
 author: Loïc
 image: p2p-cover.jpg
@@ -91,7 +91,7 @@ MazeSearch search = AgenticServices.plannerBuilder(MazeSearch.class)
         .build();
 ```
 
-You've seen `plannerBuilder` before if you've used the goal-oriented planner: the only thing that changes is the planner we give it. `P2PPlanner` takes two things here. The first is a maximum number of agent invocations, because a room full of peers who keep inspiring each other can go on forever (we've all been in that meeting). The second is the exit condition, a plain Java predicate on the scope.
+You've seen `plannerBuilder` before if you've used the goal-oriented planner: the only thing that changes is the planner we give it. `P2PPlanner` takes two things here. The first is a maximum number of agent invocations, because a room full of peers who keep inspiring each other can go on forever (we've all been in that meeting). The second is the exit condition, a plain Java predicate on the scope. If you only give it the exit condition, the budget defaults to 10 invocations.
 
 The order of `subAgents` doesn't mean anything. I registered Zoom first, and Zoom doesn't run first.
 
@@ -107,7 +107,7 @@ The rules are simple, and once you know them, you can predict every run:
 
 So in the maze, once the scope is seeded (more on that in a minute), Sniff goes first and says the scent splits at the entrance. That writes `Scent`, which wakes up Zoom and Dig together. Dig finds a rabbit burrow, a dead end. Zoom finds hoof prints heading for the middle. Both reports wake Sniff again, who now says the trail leads to the middle. That wakes Zoom, who runs there and shouts "FOUND:".
 
-Honestly, when I discovered this pattern, I was a bit surprised. I had never thought about letting the state drive the agents like that. It's fun to watch, with the scope updating at every step and puppies lighting up two at a time. It's also when you realize how little control you have over what happens.
+Honestly, before reading about this pattern, I had never thought about letting the state drive the agents like that. It's fun to watch, with the scope updating at every step and puppies lighting up two at a time. It's also when you realize how little control you have over what happens.
 
 ### Two Traps I Fell Into
 
@@ -135,7 +135,7 @@ static boolean goatFound(AgenticScope scope) {
 
 `found` is a small helper that looks for the `FOUND:` marker the prompts ask for. It doesn't matter which puppy finds the goat. Please check your exit predicate in both directions: one that can never be true runs until the budget is gone, and one that is always true ends silently after the first step. Neither of them throws an exception.
 
-One more detail that matters: when `P2PPlanner` reaches its maximum invocations, it just stops. You get whatever is in the scope at that moment. So check the result instead of assuming the goal was reached. In the demo, I get a `ResultWithAgenticScope` back and look at the scope before claiming victory. It matters even more here because the planner's output key is `Scent`. When Zoom shouts "FOUND:", it lands in `Clearing`, so the value you get back is Sniff's last scent, and the goat is only in the scope.
+Also, when `P2PPlanner` reaches its maximum invocations, it just stops. You get whatever is in the scope at that moment. So check the result instead of assuming the goal was reached. In the demo, I get a `ResultWithAgenticScope` back and look at the scope before claiming victory. It matters even more here because the planner's output key is `Scent`. When Zoom shouts "FOUND:", it lands in `Clearing`, so the value you get back is Sniff's last scent, and the goat is only in the scope. If you'd rather get the answer back directly, add a small agent that reads all three keys and writes the final result, and use its key as the planner's output.
 
 ### When to Use Peer-to-Peer
 
@@ -225,7 +225,7 @@ var teacher = ConflictResolutionStrategy.agentWithName("Dig")
         .or(ConflictResolutionStrategy.declarationOrder());
 ```
 
-There's also `agentOfType(...)`, and versions of both that only apply when a condition on the scope is true. And since it's a functional interface, you can write whatever you want. Let's say you want every agent to get the same amount of speaking time: keep a count of how many times each one has been picked and choose the one that has spoken least. That's a lambda of `(scope, candidates) -> ...` and some plain Java.
+There's also `agentOfType(...)`, and versions of both that only apply when a condition on the scope is true. Both are shortcuts for `selectAgent(...)`, which takes any predicate on the agent. And since it's a functional interface, you can write whatever you want. Let's say you want every agent to get the same amount of speaking time: keep a count of how many times each one has been picked and choose the one that has spoken least. That's a lambda of `(scope, candidates) -> ...` and some plain Java.
 
 Compared to peer-to-peer, this gives you back some control. Agents run one at a time, so there are no concurrent writes, and the order follows a rule you wrote. Each agent also fires once, and only becomes eligible again when one of its inputs is rewritten, so the board doesn't keep re-running the same contributor for nothing.
 
@@ -245,7 +245,7 @@ The catch is that your strategy becomes your bottleneck. The whole system's beha
 
 ## Peer-to-Peer or Blackboard?
 
-They're siblings, and in the demo I used two different stories, but you could run the exact same agents through both planners. The difference comes down to what happens when several agents are ready at the same time:
+They're siblings, and in the demo I used two different stories, but you could run almost the exact same agents through both planners. The difference comes down to what happens when several agents are ready at the same time:
 
 | | Peer-to-peer | Blackboard |
 |---|---|---|
@@ -269,4 +269,4 @@ Three things to remember, only three:
 2. Check your exit condition in both directions. One that can't be true burns your budget, one that can't be false ends after the first step, and neither tells you. Read the content of the scope, not just whether a key exists.
 3. "It stopped" is not "it worked". Both planners can reach a stable state with no answer. Check the result before you trust it.
 
-All the demos from the talk are in the [deep-dive-langchain4j-devoxx-2026 repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026). Everything runs on a local model with Ollama, so no API key and no tokens to pay for. Go play with the puppies, break the exit predicate on purpose, and see what happens. If you have questions or a pattern of your own, come chat with me on social media or at the next BeJUG meetup. And if you were in the room at Devoxx, please take a minute to rate the talks you saw. Speakers really use that feedback.
+All the demos from the talk are in the [deep-dive-langchain4j-devoxx-2026 repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026). Everything runs on a local model with Ollama, so no API key and no tokens to pay for. Go play with the puppies, break the exit predicate on purpose, and see what happens. If you have questions or a pattern of your own, come chat with me on social media or at the next BeJUG meetup. And if you'd like to see the puppies in action, the [recording of the Devoxx session](https://www.youtube.com/watch?v=IXcQYp51PLM) is on YouTube, and the [slides](https://speakerdeck.com/magnette/devoxxbe-from-ai-to-agent-a-field-guide-to-agentic-patterns-in-langchain4j) are online too.
