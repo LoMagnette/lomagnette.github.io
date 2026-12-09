@@ -3,6 +3,7 @@ title: "Agent Democracy: Voting and Debate Patterns with LangChain4j"
 description: "Two agentic patterns borrowed from politics: let several agents vote and turn the ballots into a decision with a strategy you write, or let them debate in rounds until a judge rules. Built in Java with LangChain4j's VotingPlanner and DebatePlanner, including the traps: correlated voters, convergence that never comes, and the token bill."
 tags: [java, langchain4j, ai]
 author: Loïc
+image: voting-cover.png
 draft: true
 ---
 <!-- TODO(Loïc): add a cover image (image: ...) -->
