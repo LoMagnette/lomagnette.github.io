@@ -1,12 +1,10 @@
 ---
 title: "Agent Democracy: Voting and Debate Patterns with LangChain4j"
-description: "Two agentic patterns borrowed from politics: let several agents vote and turn the ballots into a decision with a strategy you write, or let them debate in rounds until a judge rules. Built in Java with LangChain4j's VotingPlanner and DebatePlanner, including the traps: correlated voters, convergence that never comes, and the token bill."
+description: "Two agentic patterns borrowed from politics: voting and debate, built in Java with LangChain4j's VotingPlanner and DebatePlanner, plus the traps: correlated voters, endless debates and the token bill."
 tags: [java, langchain4j, ai]
 author: Loïc
-image: voting-cover.png
-draft: true
+image: voting-cover.jpg
 ---
-<!-- TODO(Loïc): add a cover image (image: ...) -->
 
 Let's imagine a Saturday at home. Pizza or pasta? My daughter votes, my wife votes, I vote, and the dog would vote too if he could hold a pen. Majority wins, and nobody gets hurt. Now imagine we're next to a frozen pond and my wife says the ice looks too thin. We don't count votes there. One "no" is enough, even if it's two against one.
 
@@ -39,7 +37,7 @@ Both patterns are implementations of the `Planner` interface. If you read the fi
 
 ## Voting: let the agents cast a ballot
 
-The idea is simple. You take a bunch of agents and give them the same question. Each agent reads only the inputs it needs from the `AgenticScope` (the shared state, explained [here](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/)). Your scope can hold twenty values and a voter might only look at one. Every agent gives its vote, without seeing the others. Then a strategy reads all the ballots and decides.
+The idea is simple. You take a bunch of agents and give them the same question. Each agent reads only the inputs it needs from the `AgenticScope` (the shared state, explained in [the first article](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/)). Your scope can hold twenty values and a voter might only look at one. Every agent gives its vote, without seeing the others. Then a strategy reads all the ballots and decides.
 
 ### Is the lake ice safe?
 
@@ -151,18 +149,18 @@ You might say, "Yeah, okay, but I could just put an LLM in the strategy and ask 
 - Candidate selection: that's why we use votes everywhere in real life.
 - Safety checks, with a veto strategy like the ice.
 
-### Four voters don't mean four opinions
+### Three voters don't mean three opinions
 
 On stage, I asked the room: "What's the better language, C# or Java?" At Devoxx, I already know the answer. I didn't need to ask all of them, because they all share the same bias.
 
-Agents are the same. If your four voters use the same model, they probably have the same bias. If they use the same tools, same problem. If they share the same context, the same prompt or the same RAG documents, same problem again. Put the same prompt three times and you get one opinion with a bigger bill, and three voters agreeing on the same mistake.
+Agents are the same. If your three voters use the same model, they probably have the same bias. If they use the same tools, same problem. If they share the same context, the same prompt or the same RAG documents, same problem again. Put the same prompt three times and you get one opinion with a bigger bill, and three voters agreeing on the same mistake.
 
 That's why the three voters in the demo judge in three different ways: a nose, a medic and a ruler. When you design a vote, think about how your voters differ before you think about how many you need.
 
 Two more caveats:
 
 - Aggregation is a problem of its own. Start with the simplest strategy you can, and only go further when it fails. Don't build an electoral college for three agents.
-- Tokens are not free. Four voters is four calls, and it doesn't mean four times the quality. Ask yourself honestly: is my single classifier good enough? Sometimes it is.
+- Tokens are not free. Three voters is three calls, and it doesn't mean three times the quality. Ask yourself honestly: is my single classifier good enough? Sometimes it is.
 
 ### Mixing it in
 
@@ -302,7 +300,7 @@ ConvergenceStrategy samePosition = answers -> answers.stream()
 
 ### And of course, it's not a silver bullet
 
-- More agents means more time and more cost. Two debaters for three rounds is six calls before the judge says anything. Tokens are not free.
+- More agents means more time and more cost. Two debaters for three rounds is six calls before the judge says anything.
 - Agreement is not truth. It's still a political solution, and we know we can't always trust politicians. If your debaters share the same model and context, they can converge very quickly on the same wrong answer, exactly like the voters.
 - Convergence can take forever. We've all had that meeting about a feature where you spend eight hours with someone who has good reasons to go the other way, and so do you. If your debaters start from very different positions, they might never converge. That's why the round limit and the judge exist.
 - Checking convergence is code you write and maintain, and it's not easy to decide whether two paragraphs "agree".
