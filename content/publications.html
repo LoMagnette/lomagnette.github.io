@@ -1,0 +1,79 @@
+---
+title: Publications
+description: Articles, magazine pieces and podcast episodes I've published outside this blog.
+layout: page
+---
+
+<div class="talks-container publications" id="publicationsContainer">
+
+    {#let types=cdi:publicationsList.types years=cdi:publicationsList.list}
+
+    {#if types.size > 1}
+        <div class="talks-filter" role="group" aria-label="Show publications">
+            <button type="button" class="active" data-filter="all" aria-pressed="true">All</button>
+            {#for type in types}
+                <button type="button" data-filter="{type.key}" aria-pressed="false">{type.label}s</button>
+            {/for}
+        </div>
+    {/if}
+
+    {#for year in years}
+        <section class="year-section">
+            <h2 class="year-title">{year.year}</h2>
+
+            {#for pub in year.publications}
+                <article class="publication-card" data-type="{pub.type.key}">
+                    <div class="publication-icon" aria-hidden="true"><i class="{pub.type.icon}"></i></div>
+                    <div class="publication-body">
+                        <h3 class="publication-title">
+                            {#if pub.url}
+                                <a href="{pub.url}" target="_blank" rel="noopener noreferrer">{pub.title}</a>
+                            {#else}
+                                {pub.title}
+                            {/if}
+                        </h3>
+                        <div class="publication-meta">
+                            <span class="publication-type">{pub.type.label}</span>
+                            <span>{pub.outlet}</span>
+                            <span>{pub.date}</span>
+                            {#if pub.language}<span>{pub.language}</span>{/if}
+                        </div>
+                        {#if pub.description}
+                            <p class="publication-description">{pub.description}</p>
+                        {/if}
+                        {#if pub.related}
+                            <a class="publication-related" href="{pub.related}">Related on this site &rarr;</a>
+                        {/if}
+                    </div>
+                </article>
+            {/for}
+        </section>
+    {#else}
+        <p class="publications-empty">Nothing here yet. Check back soon!</p>
+    {/for}
+
+    {/let}
+</div>
+
+<script>
+document.querySelectorAll('.publications .talks-filter button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.publications .talks-filter button').forEach(function(b) {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        var filter = btn.dataset.filter;
+        document.querySelectorAll('.publications .year-section').forEach(function(section) {
+            var visible = 0;
+            section.querySelectorAll('.publication-card').forEach(function(card) {
+                var show = filter === 'all' || card.dataset.type === filter;
+                card.hidden = !show;
+                if (show) visible++;
+            });
+            section.hidden = visible === 0;
+        });
+    });
+});
+</script>
