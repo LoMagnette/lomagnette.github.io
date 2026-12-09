@@ -1,0 +1,87 @@
+# Things I published outside this blog: articles on other websites, magazine pieces, podcast episodes.
+# Rendered by content/publications.html, grouped by year, newest first (sorted in PublicationsList.java).
+#
+# Fields:
+#   title        (required) title of the piece / episode
+#   type         (required) article | magazine | podcast
+#   outlet       (required) website, magazine or podcast name
+#   date         (required) YYYY-MM-DD or YYYY-MM
+#   url          link to the piece (optional: print-only magazine articles may not have one)
+#   language     e.g. "EN", "FR" (optional)
+#   description  one or two sentences (optional)
+#   related      link to a related post or talk on this site, e.g. /posts/... or /talks/... (optional)
+#
+
+# --- Articles and magazine pieces --------------------------------------------
+
+- title: "Quarkus 4 Is Here: What Changes, What Breaks, and Why You Should Care"
+  type: article
+  outlet: "Foojay"
+  date: "2026-12-02"
+  url: "https://foojay.io/today/quarkus-4-whats-new-and-migration-guide/"
+  language: "EN"
+  description: "A hands-on tour of Quarkus 4.0, tested on 4.0.1: what changes, what breaks, and a migration checklist."
+  related: "/posts/quarkus-4-is-here-what-changes-what-breaks-and-why-you-should-care/"
+
+- title: "LangChain4j Agentic Workflows: From AI Calls to Multi-Agent Systems in Java"
+  type: magazine
+  outlet: "JAVAPRO, issue 05-2026"
+  date: "2026-07-08"
+  url: "https://javapro.io/2026/07/08/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/"
+  language: "EN"
+  description: "Workflow patterns, goal-oriented planning, supervisor agents and human-in-the-loop with the LangChain4j agentic module, and when to use each."
+  related: "/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/"
+
+- title: "How to Use Java as a Scripting Language"
+  type: article
+  outlet: "Foojay"
+  date: "2026-03-23"
+  url: "https://foojay.io/today/java-for-scripting/"
+  language: "EN"
+  description: "Modern Java has become a real scripting language: no boilerplate, instant execution, perfect for automation."
+  related: "/posts/javascript-no-not-that-one-modern-automation-with-java/"
+
+- title: "A2A Building Interoperable AI Agents with Java"
+  type: magazine
+  outlet: "JAVAPRO, issue 04-2026"
+  date: "2026-03-18"
+  url: "https://javapro.io/2026/03/18/a2a-building-interoperable-ai-agents-with-java/"
+  language: "EN"
+  description: "How the A2A protocol lets AI agents discover each other and collaborate, with a Java, LangChain4j and Quarkus example."
+  related: "/posts/from-lonely-agents-to-talking-teams-an-introduction-to-a2a/"
+
+- title: "Bridging the Gap: Full-Stack Development Without the Headaches"
+  type: magazine
+  outlet: "JAVAPRO, issue 01-2026"
+  date: "2025-05-06"
+  url: "https://javapro.io/2025/05/06/bridging-the-gap-full-stack-development-without-the-headaches/"
+  language: "EN"
+  description: "How Quarkus Quinoa and the Web Bundler let Java developers build full-stack apps without a separate npm workflow."
+  related: "/posts/bridging-the-gap-full-stack-development-without-the-headaches/"
+
+- title: "AI-Powered Form Wizards: Chat, Click, Done"
+  type: magazine
+  outlet: "JAVAPRO, issue 02-2025"
+  date: "2025-04-15"
+  url: "https://javapro.io/2025/04/15/ai-powered-form-wizards-chat-click-done/"
+  language: "EN"
+  description: "Turning a long form into a conversational assistant with LangChain4j and Quarkus: structured output, validation and RAG."
+  related: "/posts/ai-powered-form-wizards-chat-click-done/"
+
+# --- Podcasts -----------------------------------------------------------------
+
+- title: "JCON Report, Part 4 - Tips and Tricks for Java Devs"
+  type: podcast
+  outlet: "Foojay Podcast #75"
+  date: "2025-07-14"
+  url: "https://foojay.io/today/foojay-podcast-75/"
+  language: "EN"
+  description: "Interviewed at JCON Europe about web development, Angular, React, and the Java community compared to others (from 37:02)."
+
+- title: "Angular: l'épopée moderne"
+  type: podcast
+  outlet: "DevApps #107"
+  date: "2025-02-12"
+  url: "https://devapps.ms/podcasts/107-angular"
+  language: "FR"
+  description: "A conversation about the latest innovations in Angular."
