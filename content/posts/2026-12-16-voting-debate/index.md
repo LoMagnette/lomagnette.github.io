@@ -179,7 +179,7 @@ LakeParty party = AgenticServices.sequenceBuilder(LakeParty.class)
         .build();
 ```
 
-This sequence mixes a workflow and an agentic pattern, and what the demo taught me was mostly about glue. The voters read the `Mission` key because that's the key they declared, so the inspection has to be written back into the mission for them to see it. When you reuse an agent, you accept the keys it already declared.
+A workflow and an agentic pattern in the same sequence. Honestly, what this demo taught me was mostly about glue. The voters read the `Mission` key because that's the key they declared, so the inspection has to be written back into the mission for them to see it. When you reuse an agent, you accept the keys it already declared.
 
 ## Debate: the Belgian solution
 
@@ -197,7 +197,7 @@ A debate runs like this:
 
 Why a maximum number of rounds? Because you cannot let a debate run forever. We tried that in Belgium. We spent almost two years without a government. Please don't do that with your agents.
 
-And why a judge? If everybody converged, the judge is just a summary of what happened. If they didn't, someone has to decide. Is the judge's answer the best one? That's debatable, of course. But at some point your system needs to stop and give an answer.
+And why a judge? If everybody converged, the judge is just a summary of what happened. If they didn't, someone has to decide. Is the judge's answer the best one? That's debatable, of course. But in the end, your system needs to stop and give an answer.
 
 ### Dog park or cat café?
 
@@ -281,7 +281,7 @@ One side effect to know: since `debateContext` is overwritten every round, the j
 
 `ConvergenceStrategy` is a functional interface too: it receives the debaters' latest answers and returns `true` when you consider they agree. The built-in ones are `unanimous()` and `unanimousLastWord()`.
 
-On stage, I used `unanimous()`: the good consensus, the Belgian way. But `unanimous()` means the answers are identical, and two puppies writing prose on opposite sides never say exactly the same thing. So the demo always runs the three rounds. `unanimousLastWord()` is more forgiving: it converges when every debater ends on the same word, which works well if you ask them to finish with their position.
+On stage, I used `unanimous()`: the good consensus, the Belgian way. Let's be honest, though: `unanimous()` means the answers are identical, and two puppies writing prose on opposite sides never say exactly the same thing. So the demo always runs the three rounds. `unanimousLastWord()` is more forgiving: it converges when every debater ends on the same word, which works well if you ask them to finish with their position.
 
 And not every debate needs to end with everybody agreeing with everybody. You could stop when the positions stop changing between rounds, or when a score crosses a threshold. It's a lambda, write the one that fits your problem. For example, ask each debater to finish with a last line `POSITION: DOG PARK` or `POSITION: CAT CAFE`, and stop when they all end on the same one:
 
@@ -314,7 +314,7 @@ Only read the last line. Marmalade will happily write "no DOG PARK" in the middl
 
 Both patterns put several agents on the same question. What changes is whether they talk to each other. In a vote, nobody talks to anybody: each agent answers once, independently, and a rule counts. It's cheap (one round), fast (everyone runs in parallel) and predictable if your strategy is plain code. In a debate, the agents react to each other, round after round, and a judge closes. It's slower and more expensive, and you get the arguments along with the result.
 
-My rule of thumb: if you can describe the decision as "count the answers", vote. If you want the agents to challenge each other before deciding, debate. And if a single agent does the job well enough, keep a single agent: that's one less pattern to debug.
+My rule of thumb: if you can describe the decision as "count the answers", vote. If you want the agents to challenge each other before deciding, debate. And if a single agent does the job well enough, keep a single agent. The pattern you don't use is the one you don't need to debug.
 
 ## Wrap Up
 
