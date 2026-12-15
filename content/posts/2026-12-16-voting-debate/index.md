@@ -22,16 +22,16 @@ The four workflows only need `langchain4j-agentic`. Voting and debate live in a 
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-agentic</artifactId>
-    <version>1.22.0-beta32</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-agentic-patterns</artifactId>
-    <version>1.22.0-beta32</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
-The agentic modules are still in beta, so check the [LangChain4j documentation](https://docs.langchain4j.dev) for the latest version. Things move fast there. The Saturday before my talk, I was scrolling Bluesky, saw a new LangChain4j release, and I was like, "Hey, do I need to change my talk again?" During the Q&A, Mario Fusco confirmed they had shipped something new that Friday.
+The agentic modules are still in beta, so check the [LangChain4j documentation](https://docs.langchain4j.dev) for the latest version. Things move fast there. The weekend before my talk, I was scrolling Bluesky, saw a new LangChain4j release, and I was like, "Hey, do I need to change my talk again?" During the Q&A, Mario Fusco confirmed it: they had shipped it that Friday.
 
 Both patterns are implementations of the `Planner` interface. If you read the first article, you know the idea: a planner decides which agent runs next. You plug one into `plannerBuilder()` and LangChain4j takes care of the rest.
 
@@ -139,7 +139,7 @@ No magic here. It's a lambda and some string checks. When I ran it live, Sniff s
 
 Look again at the prompts: "Answer with exactly SAFE or NOT SAFE, then a few words why." At the end, your strategy needs to read those ballots. If one agent says "Yes, looks fine!" and another "I would rather not", good luck counting.
 
-There's a trap even with `majority()`: it counts votes that are exactly equal. "SAFE, the ducks are on it" and "SAFE, 12 cm" are two different votes for it. In the demo, I reduce every ballot to a single word before counting.
+There's a trap even with `majority()`: it counts votes that are exactly equal. "SAFE, the ducks are on it" and "SAFE, 12 cm" are two different votes to `majority()`. In the demo, I reduce every ballot to a single word before counting.
 
 You might say, "Yeah, okay, but I could just put an LLM in the strategy and ask it what the votes mean." You could. But you're adding more non-deterministic behavior exactly at the place where you want a clear decision. I wouldn't go that way. The better option is the same advice I gave for the conditional workflow in the [first article](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/): have your voters return an enum. LangChain4j maps the answer to the enum value for you, the set of possible answers is closed, and your strategy becomes a plain `switch`.
 
@@ -221,7 +221,7 @@ public interface HowlArgues {
 }
 ```
 
-`DebateContext` is a typed key, but its name belongs to the library, not to me. So instead of typing `"debateContext"` by hand and getting it wrong at 9:30 on a Monday morning, I point the key at the library's constant:
+`DebateContext` is a typed key, but its name belongs to the library, not to me. So instead of typing `"debateContext"` by hand and getting it wrong at 9:30 on a Monday morning (my slot at Devoxx, by the way), I point the key at the library's constant:
 
 ```java
 public record DebateContext() implements TypedKey<String> {
@@ -273,7 +273,7 @@ Same builder again, a different planner. `DebatePlanner` takes the maximum numbe
 
 ### Only the last round, and that's on purpose
 
-The debaters only know what the others said in the last round. They don't get a live feed of the debate. There's a good reason for that. If you've ever watched a political debate on TV, all you hear is people screaming over each other. Here, everybody gets the other side's position, takes the time to think, and answers. Maybe we should stop paying politicians and use AI. I'm not sure it's the best solution either.
+The debaters only know what the others said in the last round. They don't get a live feed of the debate. There's a good reason for that. If you've ever watched a political debate on TV, all you hear is people screaming over each other. Here, everybody gets the other side's position, takes the time to think, and answers.
 
 One side effect to know: since `debateContext` is overwritten every round, the judge rules on the closing statements, not on the whole debate. If you want the full transcript (I wanted it for the demo), rebuild it from the scope's record of agent invocations.
 
@@ -283,14 +283,19 @@ One side effect to know: since `debateContext` is overwritten every round, the j
 
 On stage, I used `unanimous()`: the good consensus, the Belgian way. Let's be honest about it, though. `unanimous()` means the answers are identical, and two puppies writing prose on opposite sides never say exactly the same thing. So the demo always runs the three rounds. `unanimousLastWord()` is more forgiving: it converges when every debater ends on the same word, which works well if you ask them to finish with their position.
 
-And not every debate needs to end with everybody agreeing with everybody. You could stop when the positions stop changing between rounds, or when a score crosses a threshold. It's a lambda, write the one that fits your problem:
+And not every debate needs to end with everybody agreeing with everybody. You could stop when the positions stop changing between rounds, or when a score crosses a threshold. It's a lambda, write the one that fits your problem. For example, ask each debater to finish with a last line `POSITION: DOG PARK` or `POSITION: CAT CAFE`, and stop when they all end on the same one:
 
 ```java
 ConvergenceStrategy samePosition = answers -> answers.stream()
-        .map(a -> String.valueOf(a).contains("DOG PARK") ? "DOG PARK" : "CAT CAFE")
+        .map(a -> {
+            String text = String.valueOf(a).strip().toUpperCase(Locale.ROOT);
+            return text.substring(text.lastIndexOf('\n') + 1);   // only the POSITION line
+        })
         .distinct()
         .count() == 1;
 ```
+
+Only read the last line. Marmalade will happily write "no DOG PARK" in the middle of her argument, and a simple `contains()` would count that as a vote for the dog park.
 
 ### When does debate make sense?
 
