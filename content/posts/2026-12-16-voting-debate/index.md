@@ -43,7 +43,7 @@ The idea is simple. You take a bunch of agents and give them the same question. 
 
 In the demo, the mayor of Barkville wants a skating party on the lake this afternoon. The ice is 12 cm thick in the middle, but there is a dark patch near the reeds where a stream comes in, and the ducks are walking on it quite happily. Should we go?
 
-Three puppies vote. And this is the first important point: they don't judge the same way.
+Three puppies vote, and they don't judge the same way.
 
 Sniff the Beagle only looks at who is already on the ice and whether it holds:
 
@@ -114,7 +114,7 @@ IceVote vote = AgenticServices.plannerBuilder(IceVote.class)
 var result = vote.invoke(LAKE);
 ```
 
-`IceVote` is a small interface with one `@Agent` method that takes the mission. The same builder you've seen for the other patterns. The only part that changes is `.planner(...)`. The `VotingPlanner` calls every voter at once, collects what each one returned, and hands the collection to the strategy. Whatever the strategy returns is the verdict.
+`IceVote` is a small interface with one `@Agent` method that takes the mission. It's the same builder you've seen for the other patterns, and only `.planner(...)` changes. The `VotingPlanner` calls every voter at once, collects what each one returned, and hands the collection to the strategy. Whatever the strategy returns is the verdict.
 
 ### The strategy is the design
 
@@ -179,7 +179,7 @@ LakeParty party = AgenticServices.sequenceBuilder(LakeParty.class)
         .build();
 ```
 
-A workflow and an agentic pattern in the same sequence. Honestly, what this demo taught me was mostly about glue. The voters read the `Mission` key because that's the key they declared, so the inspection has to be written back into the mission for them to see it. When you reuse an agent, you accept the keys it already declared.
+This sequence mixes a workflow and an agentic pattern, and what the demo taught me was mostly about glue. The voters read the `Mission` key because that's the key they declared, so the inspection has to be written back into the mission for them to see it. When you reuse an agent, you accept the keys it already declared.
 
 ## Debate: the Belgian solution
 
@@ -273,7 +273,7 @@ Same builder again, a different planner. `DebatePlanner` takes the maximum numbe
 
 ### Only the last round, and that's on purpose
 
-The debaters only know what the others said in the last round. They don't get a live feed of the debate. There's a good reason for that. If you've ever watched a political debate on TV, all you hear is people screaming over each other. Here, everybody gets the other side's position, takes the time to think, and answers.
+The debaters only know what the others said in the last round. They don't get a live feed of the debate. If you've ever watched a political debate on TV, all you hear is people screaming over each other. Here, everybody gets the other side's position, takes the time to think, and answers.
 
 One side effect to know: since `debateContext` is overwritten every round, the judge rules on the closing statements, not on the whole debate. If you want the full transcript (I wanted it for the demo), rebuild it from the scope's record of agent invocations.
 
@@ -281,7 +281,7 @@ One side effect to know: since `debateContext` is overwritten every round, the j
 
 `ConvergenceStrategy` is a functional interface too: it receives the debaters' latest answers and returns `true` when you consider they agree. The built-in ones are `unanimous()` and `unanimousLastWord()`.
 
-On stage, I used `unanimous()`: the good consensus, the Belgian way. Let's be honest about it, though. `unanimous()` means the answers are identical, and two puppies writing prose on opposite sides never say exactly the same thing. So the demo always runs the three rounds. `unanimousLastWord()` is more forgiving: it converges when every debater ends on the same word, which works well if you ask them to finish with their position.
+On stage, I used `unanimous()`: the good consensus, the Belgian way. But `unanimous()` means the answers are identical, and two puppies writing prose on opposite sides never say exactly the same thing. So the demo always runs the three rounds. `unanimousLastWord()` is more forgiving: it converges when every debater ends on the same word, which works well if you ask them to finish with their position.
 
 And not every debate needs to end with everybody agreeing with everybody. You could stop when the positions stop changing between rounds, or when a score crosses a threshold. It's a lambda, write the one that fits your problem. For example, ask each debater to finish with a last line `POSITION: DOG PARK` or `POSITION: CAT CAFE`, and stop when they all end on the same one:
 
@@ -314,7 +314,7 @@ Only read the last line. Marmalade will happily write "no DOG PARK" in the middl
 
 Both patterns put several agents on the same question. What changes is whether they talk to each other. In a vote, nobody talks to anybody: each agent answers once, independently, and a rule counts. It's cheap (one round), fast (everyone runs in parallel) and predictable if your strategy is plain code. In a debate, the agents react to each other, round after round, and a judge closes. It's slower and more expensive, and you get the arguments along with the result.
 
-My rule of thumb: if you can describe the decision as "count the answers", vote. If you want the agents to challenge each other before deciding, debate. And if a single agent does the job well enough, keep a single agent. The pattern you don't use is the one you don't need to debug.
+My rule of thumb: if you can describe the decision as "count the answers", vote. If you want the agents to challenge each other before deciding, debate. And if a single agent does the job well enough, keep a single agent: that's one less pattern to debug.
 
 ## Wrap Up
 
