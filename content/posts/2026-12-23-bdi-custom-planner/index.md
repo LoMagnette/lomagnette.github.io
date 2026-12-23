@@ -3,25 +3,26 @@ title: "Beliefs, Desires, Intentions: BDI Agents and Custom Planners with LangCh
 description: "The third part of a series based on my Devoxx deep dive: how the Belief-Desire-Intention pattern lets LangChain4j agents chase ranked goals and change their mind halfway through, and how to write your own Planner in plain Java when no built-in pattern fits."
 tags: [java, langchain4j, ai]
 author: Loïc
-draft: true
+image: bdi-cover.jpg
 ---
-<!-- TODO(Loïc): add a cover image (image: bdi-custom-planner-cover.png) -->
 
-The first time I read the name *Belief, Desire, Intention*, I thought it was the new *Fifty Shades of Grey* book. It's not. Then I tried to understand it, and it took me a long time. Of all the agentic patterns I showed during my three-hour deep dive at Devoxx Belgium, this is the one I found the most complex. So when I reached that slide on stage, I told the room: "If you have a coffee next to you, now is the moment to take a sip." I'll say the same to you.
+The first time I read the name *Belief, Desire, Intention*, I thought it was the new *Fifty Shades of Grey* book. It's not. Then I tried to understand it, and it took me a long time. Of all the agentic patterns I showed during my [three-hour deep dive at Devoxx Belgium](https://www.youtube.com/watch?v=IXcQYp51PLM), this is the one I found the most complex. So when I reached that slide on stage, I told the room: "If you have a coffee next to you, now is the moment to take a sip." I'll say the same to you.
 
 This is the third article in a series built from that talk. The [first one](/posts/when-the-state-is-the-boss-peer-to-peer-and-blackboard-agents-with-langchain4j/) covered peer-to-peer and blackboard agents, where the shared state decides who runs next. The [second one](/posts/agent-democracy-voting-and-debate-patterns-with-langchain4j/) covered voting and debate. Here we look at BDI, and then at what to do when none of the patterns fit: write your own planner.
 
 If agents, the `AgenticScope` and typed keys are new to you, start with my [introduction to LangChain4j agentic workflows](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/). I'll assume you've read it.
 
-All the code comes from the [demo repository of the talk](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026). It runs on a local model through Ollama, so you can try it without any API key. The examples use LangChain4j `1.22.0` and the agentic modules `1.22.0-beta32`. BDI lives in the patterns module, not in the core agentic one:
+All the code comes from the [demo repository of the talk](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026). It runs on a local model through Ollama, so you can try it without any API key. BDI lives in the patterns module, not in the core agentic one. The patterns module pulls `langchain4j-agentic` with it, so one dependency is enough:
 
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-agentic-patterns</artifactId>
-    <version>1.22.0-beta32</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
+
+The agentic modules are still in beta, and the API still moves between releases, so check the [LangChain4j documentation](https://docs.langchain4j.dev) for the latest version.
 
 ## What BDI Means (No, Not That)
 
@@ -50,7 +51,7 @@ flowchart TD
     A([Beliefs in the AgenticScope]) --> B[All desires done?]
     B -- yes --> Z([Finished])
     B -- no --> C[Keep only achievable desires]
-    C -- none left --> Y([Stuck: nothing can move])
+    C -- none left --> Y([Stops, even with desires not done])
     C --> D[Pick the highest priority]
     D --> E[Run the next agent of its intention]
     E -- writes to the scope --> A
@@ -59,6 +60,8 @@ flowchart TD
 There's a subtlety in step 3, and it's the part that surprised me when I first saw it run. The highest-priority achievable desire can change between two iterations. You start working on desire number three, the agent updates the scope, and suddenly desire number one becomes achievable. The planner drops what it was doing and switches. Next round, it might switch back.
 
 In French we say someone runs around "comme un poulet sans tête", like a headless chicken. That's what it looks like the first time you watch it, but it always does the most important thing it can do, given what it knows at that moment.
+
+One more thing the diagram shows: if no desire is achievable anymore, the planner simply stops. You get no exception, only a log line. So if a desire you expected never ran, check its activation condition first.
 
 ## Squirrel!
 
@@ -138,7 +141,7 @@ static boolean sees(AgenticScope scope, String phrase) {
 }
 ```
 
-I made a deliberate choice here: deciding what Zoom believes is done in Java, not by the model. If an LLM decided whether the kid was seen, the intention would change for reasons nobody can point at. The agents can be as creative as they want in what they write. The decision to switch desires stays readable.
+I made that choice on purpose: what Zoom believes is decided in Java, not by the model. If an LLM decided whether the kid was seen, Zoom would switch desires and nobody could tell you why. The agents can be as creative as they want in what they write, but the decision to switch stays in code I can read and debug.
 
 Finally, the planner. It's the same `plannerBuilder` you saw with the goal-oriented pattern, with a `BDIPlanner` plugged in:
 
@@ -153,7 +156,7 @@ var result = zoom.invoke("Radio: a squirrel has just run off towards the riverba
         + "Also, the old bridge over the river came down in the storm last night.");
 ```
 
-One thing to be careful about: the desires reference agent classes, but the builder receives agent instances. If you list an agent in a desire and forget to pass its instance to `subAgents`, it will fail. So double-check that list every time you add a step to an intention.
+One thing to be careful about: the desires reference agent classes, but the builder receives agent instances. If you list an agent in a desire and forget to pass its instance to `subAgents`, the planner refuses to start and tells you which desire references an unknown agent type. Same thing if you pass two agents of the same type: desires point to classes, so each class can only appear once. At least it fails before the first LLM call, not halfway through the mission.
 
 Try changing the radio message to say that Officer Jo already has the kid safe. Zoom never sees anyone stranded, the rescue never becomes achievable, and the squirrel plan runs straight through.
 
@@ -197,11 +200,11 @@ BDI is a good fit when you know what you want to achieve but don't want to descr
 
 Now the caveats.
 
-Designing desires is hard. You need the right mental model, you need to figure out which agents serve which desire, and you need activation and done conditions that are neither too loose nor too strict. Also, in the version I used, an intention that runs to its end without satisfying its desire is treated as an error, not as a reason to try again. So your definition of done must match what your agents actually produce.
+Designing desires is hard. You need the right mental model, you need to figure out which agents serve which desire, and you need activation and done conditions that are neither too loose nor too strict. Also, an intention that runs to its end without satisfying its desire is treated as an error, not as a reason to try again. So your definition of done must match what your agents actually produce.
 
 The plans are predefined. BDI won't invent a new path. It only calls the agents you put in the intentions. That's good for control, but don't expect a supervisor's flexibility.
 
-You can also get starvation. If a desire with the highest priority is very complex, it can keep the planner busy for a long time while five small, low-priority desires never get a turn.
+You can also get starvation. If a desire with the highest priority is very complex, it can keep the planner busy for a long time while five small, low-priority desires never get a turn. There is a safety net: `BDIPlanner` stops with an exception after 50 agent calls by default. If that's too many for your token budget, pass your own limit with `new BDIPlanner(desires, 20)`.
 
 And priorities are a guess: we set them based on what we think matters. In practice, finishing five small tasks may be worth more than finishing the big one. Expect to tweak them.
 
@@ -209,7 +212,7 @@ So please don't start with BDI. Start with the workflows from my [first article]
 
 ## Do Your IKEA: Writing Your Own Planner
 
-All the patterns I showed at Devoxx (sequence, loop, goal-oriented, supervisor, peer-to-peer, blackboard, voting, debate, BDI) are implementations of one small interface: `Planner`. In my first article I only showed its signature. Let's actually build one.
+All the patterns I showed at Devoxx (sequence, loop, goal-oriented, supervisor, peer-to-peer, blackboard, voting, debate, BDI) are implementations of one interface: `Planner`. In my first article I only showed its signature. Let's actually build one. Here is the part you need to know, stripped down:
 
 ```java
 public interface Planner {
@@ -226,6 +229,8 @@ Three methods:
 - `init` runs once. It gets the sub-agents, so it's the place to set up your planner's state.
 - `firstAction` decides where to start. By default, it just calls `nextAction`.
 - `nextAction` is called over and over as the system evolves. It looks at the context and returns an `Action`: either call an agent (`call(agent)`) or stop with a result (`done(result)`).
+
+The real interface has a few more default methods, for example to save and restore the planner's state so a run can resume after a crash. You can ignore them for your first planner.
 
 ### The puppies need a nap
 
@@ -302,7 +307,7 @@ There's no `firstAction` override: the default (delegate to `nextAction`) is exa
 }
 ```
 
-`nextMission()` picks the first mission someone other than the last puppy can do, and `whoDoes()` maps a mission to a puppy by keyword (Dig digs, Zoom fetches, Doc checks, Sniff finds). I left them and the parsing out, they're in the repository. Before handing over to a puppy, the planner writes the mission to the scope (`Call`), because that's the key the puppy agents read.
+`nextMission()` picks the first mission someone other than the last puppy can do, and `whoDoes()` maps a mission to a puppy by keyword (Dig digs, Zoom fetches, Doc checks, Sniff finds). I left them and the parsing out. They're in the repository. Before handing over to a puppy, the planner writes the mission to the scope (`Call`), because that's the key the puppy agents read.
 
 Plugging it in looks exactly like any built-in planner:
 
@@ -320,11 +325,11 @@ If you look at the logs of a run, no puppy ever goes on two missions in a row. I
 
 ### Guard rails are your job
 
-You own the loop now. Nothing stops your planner from never terminating or calling the same agent forever. In my case, the empty queue and `BEDTIME` are the guard rails, and I had to write them myself. Please always put one in.
+You own the loop now. `BDIPlanner` has its limit of 50 calls. Your own planner has no such limit, so it can run forever or call the same agent again and again. In my case, the empty queue and `BEDTIME` are the guard rails, and I had to write them myself. Please always put one in.
 
-And please don't write a planner that calls an LLM to decide the next step. I know you could. It's not because you can do it that you should do it. If you want an LLM to decide, the supervisor pattern already exists. A custom planner is valuable precisely because it's deterministic code you can read, test, and debug.
+And please don't write a planner that calls an LLM to decide the next step. I know you could. It's not because you can do it that you should do it. If you want an LLM to decide, the supervisor pattern already exists. The whole point of a custom planner is that it's deterministic code you can read, test, and debug.
 
-Reach for a custom planner only when none of the built-in ones can express what you mean. Maybe BDI is too rigid for your case, peer-to-peer too chaotic, and you need something in between. Then write it. And if it turns out to be useful, contribute it back. During the Q&A at Devoxx, Mario Fusco, who builds most of these patterns, invited exactly that: the `langchain4j-agentic-patterns` module is where he collects them, and he'd be happy to receive a pull request with yours.
+Reach for a custom planner only when none of the built-in ones can express what you mean. Maybe BDI is too rigid for your case, peer-to-peer too chaotic, and you need something in between. Then write it. And if it turns out to be useful, contribute it back. During the Q&A at Devoxx, Mario Fusco, who builds most of these patterns, asked for exactly that: the `langchain4j-agentic-patterns` module is where he collects them, and he'd be happy to get a pull request with yours.
 
 ## Wrap Up
 
@@ -334,4 +339,4 @@ Three things to remember, only three:
 2. Keep the decisions in Java. Activation conditions, definitions of done and custom planners are plain code. That's what keeps a system that changes its mind understandable.
 3. The pattern you don't use is the one you don't need to debug. BDI and custom planners are powerful, but start with workflows and only move here when your problem really asks for it.
 
-The code is in the [demo repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026). Run the BDI mission, change the radio message, and watch Zoom change his mind. Then write a planner of your own. I'd love to see what rules you come up with for your puppies.
+The code is in the [demo repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026). Run the BDI mission, change the radio message, and watch Zoom change his mind. Then write a planner of your own. I'd love to see what rules you come up with for your puppies. And if you want to see Zoom drop the squirrel live, the [recording of the Devoxx session](https://www.youtube.com/watch?v=IXcQYp51PLM) is on YouTube, and the [slides](https://speakerdeck.com/magnette/devoxxbe-from-ai-to-agent-a-field-guide-to-agentic-patterns-in-langchain4j) are online too.
