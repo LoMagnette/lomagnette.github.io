@@ -1,0 +1,85 @@
+// ============================================================================
+// Publications page (content/publications.html).
+// Reuses .talks-container, .talks-filter .year-section and .year-title from _talks.scss.
+// ============================================================================
+@use 'mixins' as *;
+
+.publication-card {
+  @include card;
+  @include card-hover;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.5rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  @include mobile {
+    padding: 1rem 1.125rem;
+  }
+}
+
+.publication-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--tint-bg);
+  border: 1px solid var(--tint-border);
+  color: var(--tint-text);
+  font-size: 1.1rem;
+}
+
+.publication-body {
+  min-width: 0;
+}
+
+// !important on font-weight: the theme's prose styles set heading and link weights.
+.publication-title {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.15rem;
+  font-weight: 700 !important;
+  color: var(--text-primary);
+
+  a {
+    font-weight: inherit !important;
+    @include title-link;
+  }
+}
+
+.publication-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+
+.publication-type {
+  font-weight: 600;
+  color: var(--tint-text);
+}
+
+.publication-description {
+  margin: 0.5rem 0 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.publication-related {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.publications-empty {
+  text-align: center;
+  color: var(--text-tertiary);
+}
