@@ -101,7 +101,7 @@ public interface ZoomUpTheBank {
 }
 ```
 
-It reads the `Beliefs` key (the radio message) and writes a `Lookout` key (what Zoom saw). The keys are plain records implementing `TypedKey`:
+It reads the `Beliefs` key (the radio message) and writes a `Lookout` key (what Zoom saw), which I set with `.outputKey(Lookout.class)` when I build the agent. The keys are plain records implementing `TypedKey`:
 
 ```java
 public record Beliefs() implements TypedKey<String> {}
@@ -187,6 +187,8 @@ public interface ZoomsHead {
     }
 }
 ```
+
+There's no builder anymore, so each sub-agent has to declare its own output key in its annotation, for example `@Agent(description = "...", typedOutputKey = Keys.Lookout.class)` on `ZoomUpTheBank`. Forget one, and the desire that checks that key will never be satisfied. Then `AgenticServices.createAgenticSystem(ZoomsHead.class, model)` builds the whole thing.
 
 I like this form for BDI in particular. The desires are the logic of the agent, and here they live right next to it instead of somewhere in a configuration class.
 
