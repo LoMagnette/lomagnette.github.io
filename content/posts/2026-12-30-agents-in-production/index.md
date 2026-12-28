@@ -3,9 +3,8 @@ title: "Agents in Production: Observability, Model Routing and Resilience with L
 description: "The last part of the series on agentic patterns from my Devoxx deep dive: seeing inside an agentic system with AgentListener and AgentMonitor, choosing a cheap or strong model per call, surviving flaky models with optional agents and bounded retries, async agents, the parallel mapper for batching, and the declarative API."
 tags: [java, langchain4j, ai]
 author: Loïc
-draft: true
+image: in-production-cover.jpg
 ---
-<!-- TODO(Loïc): add a cover image (image: agents-in-production-cover.jpg) and remove draft: true -->
 
 ## The Demo Works. Now What?
 
