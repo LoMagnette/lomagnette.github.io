@@ -7,11 +7,11 @@ draft: true
 ---
 <!-- TODO(Loïc): add a cover image (image: decision-agents-cover.jpg) and remove draft: true -->
 
-Right after my Devoxx deep dive, Mario Fusco showed something that wasn't in my slides: a router that doesn't use a lambda to pick the next agent, but asks a decision model. I mentioned it in passing in [the last article of the series](/posts/agents-in-production-observability-model-routing-and-resilience-with-langchain4j/) and promised to come back to it. So here we are.
+Right after my Devoxx deep dive, Mario Fusco showed something that wasn't in my slides: a router that asks a decision model which agent should run next. In all my demos, that was a lambda. I mentioned it in passing in [the last article of the series](/posts/agents-in-production-observability-model-routing-and-resilience-with-langchain4j/) and promised to come back to it. So here we are.
 
 <!-- TODO(Loïc): a personal opener would fit here, e.g. a moment where you only needed a yes or no from a model and got a paragraph instead. -->
 
-Everything here landed in the agentic module after the talk, and it all revolves around one idea: sometimes you don't want a model to write text, you want it to decide. We'll look at decision agents, then at the three planners built on top of them: the decision router, the confidence cascade and the decision scheduler.
+Everything here landed in the agentic module after the talk, and it all revolves around one idea: sometimes all you need from a model is a decision. We'll look at decision agents, then at the three planners built on top of them: the decision router, the confidence cascade and the decision scheduler.
 
 If agents, the `AgenticScope` and planners are new to you, start with [my introduction to LangChain4j agentic workflows](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/). I'll assume you've read it.
 
@@ -41,7 +41,7 @@ You don't need the agentic module to use a decision model. Core LangChain4j has 
 
 ## Decision Agents: One Question, One Answer
 
-A decision agent is an agent whose implementation is a single call to a decision model. No prompt template, no chat memory, no tools. You describe the question with `@Decide`, and the return type tells LangChain4j what kind of answer you want.
+A decision agent is an agent whose implementation is a single call to a decision model. It has no prompt template, no chat memory and no tools. You describe the question with `@Decide`, and the return type tells LangChain4j what kind of answer you want.
 
 Back in Barkville, the night phone rings. Before Doc picks up, we want to know one thing: is someone hurt?
 
@@ -66,7 +66,7 @@ The model returns a probability that the answer is yes, and the agent compares i
 A `boolean` is the simplest answer, but not the only one:
 
 - `YesNoAnswer` gives you the probability itself, so you can decide later.
-- An enum turns the question into a choice between its constants. The `@Description` on each constant is sent to the model, so write them for the model, not for your colleagues.
+- An enum turns the question into a choice between its constants. The `@Description` on each constant is sent to the model, so that's where you explain what each option means.
 - `Choice<E>` gives you the chosen constant and the probability of every option.
 - `Scale<E>` is for ordered answers, like `LOW, MEDIUM, HIGH`, and gives you a mean and the most likely level.
 - A record whose fields are of these types asks several questions in one call.
@@ -86,7 +86,7 @@ public interface HurtCheck {
 }
 ```
 
-A few traps I found reading the code:
+A few traps to know:
 
 - The `ChatModel` you pass to `createAgenticSystem` doesn't apply to decision agents. Forget the `@DecisionModelSupplier` and the build fails.
 - A threshold only makes sense for a `boolean` answer. Set one on an enum and the build fails too, which is better than being silently ignored.
@@ -109,9 +109,9 @@ NightPhone phone = AgenticServices.plannerBuilder(NightPhone.class)
         .build();
 ```
 
-The planner builds one choice question. The options are the sub-agents, described by their `description`. The model picks one, the planner invokes it, and its output is the answer. One decision call, one agent.
+The planner builds one choice question. The options are the sub-agents, described by their `description`. The model picks one, the planner invokes it, and its output is the answer.
 
-That means your agent descriptions are now your routing prompt. "Doc" won't help the model much. "Gives first aid and medical advice" will.
+You don't ask your plumber about your health, and the router needs to know who the plumber is. So your agent descriptions are now your routing prompt. "Doc" won't help the model much. "Gives first aid and medical advice" will.
 
 There's a second mode. Give the router an activation threshold and it asks a yes/no question per agent instead of a single choice: "Is Doc relevant for this call? Is Rose?". Every agent above the threshold runs, in parallel, and you get back a map of results keyed by agent name:
 
@@ -196,7 +196,7 @@ The traps:
 
 ## Activation Conditions Everywhere
 
-One smaller change makes all of this nicer. When I gave the talk, an activation condition only existed on the branches of a conditional workflow. Now every builder has one, including decision agents:
+There's also a smaller change that helps with all three planners. When I gave the talk, an activation condition only existed on the branches of a conditional workflow. Now every builder has one, including decision agents:
 
 ```java
 var doc = AgenticServices.agentBuilder(DocFirstAid.class)
@@ -226,7 +226,7 @@ Three things to remember, only three:
 
 1. A decision model answers a closed question with a probability. Make the threshold explicit, and tune it for your model.
 2. The router, the cascade and the scheduler replace hand-written routing with decisions. Your agent descriptions become the prompt, so write them for the model.
-3. Keep plain Java in charge where you can. Activation conditions are free, decision calls are not.
+3. Keep plain Java in charge where you can. An activation condition costs nothing, so only ask the decision model what Java can't decide.
 
 None of this was in my Devoxx demos, so there's no puppy repository for it yet. <!-- TODO(Loïc): link a demo branch if you add one. --> The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) has examples for all three planners. Watch out, the documentation sometimes describes features that aren't released yet: when I wrote this, it showed a fallback strategy for the cascade that 1.25.1 doesn't have.
 

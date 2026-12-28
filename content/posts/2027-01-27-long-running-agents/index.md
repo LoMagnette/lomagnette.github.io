@@ -7,7 +7,7 @@ draft: true
 ---
 <!-- TODO(Loïc): add a cover image (image: long-running-cover.jpg) and remove draft: true -->
 
-In my Devoxx demos, every run lasted a few seconds. Even the [human-in-the-loop](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/) demo waited for me to type an answer in the same browser window. Real approvals don't work like that. Officer Jo approves risky digs, but Officer Jo goes home at night. The approval might come tomorrow morning, after a deployment and two restarts.
+In my Devoxx demos, every run lasted a few seconds. Even in the [human-in-the-loop](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/) demo, the answer came while the run was still waiting for it. Real approvals don't work like that. Officer Jo approves risky digs, but Officer Jo goes home at night. The approval might come tomorrow morning, after a deployment and two restarts.
 
 <!-- TODO(Loïc): a personal opener would fit here, e.g. a client process waiting days for a manager's approval. -->
 
@@ -112,7 +112,7 @@ Traps:
 
 ## Let Agents See What the Others Said
 
-By default, agents only share what's in the scope: outputs, under keys. They don't see each other's conversations. Sometimes you want more. Doc gives better advice if he knows what Sniff found, and not just the one-line summary Sniff wrote in the scope.
+By default, agents only share what's in the scope: outputs, under keys. They don't see each other's conversations. Sometimes you want more. Doc gives better advice if he knows everything Sniff found, beyond the one-line summary Sniff wrote in the scope.
 
 `summarizedContext` does that:
 
@@ -169,7 +169,7 @@ SupervisorAgent supervisor = AgenticServices.supervisorBuilder()
         .build();
 ```
 
-Keep `maxAgentsInvocations`. When it's reached, the supervisor returns the last response it has, done or not. And the built-in `SupervisorAgent` interface has no memory id, so its memory is gone after each call. For a supervisor you can talk to over several requests, declare your own interface with `@MemoryId`.
+Keep `maxAgentsInvocations`. When it's reached, the supervisor returns the last response it has, done or not. And the built-in `SupervisorAgent` interface has no memory id, so like a goldfish going around its bowl, it forgets everything after each call. For a supervisor you can talk to over several requests, declare your own interface with `@MemoryId`.
 
 ## Wrap Up
 

@@ -1,6 +1,6 @@
 ---
 title: "Agents Next Door: A2A, MCP and Registry Agents with LangChain4j"
-description: "A follow-up to my Devoxx series on LangChain4j agentic patterns: using agents that live on other systems through A2A, wrapping an MCP tool as an agent, picking agents from a registry, and letting an agent search its own tools."
+description: "A follow-up to my Devoxx series on LangChain4j agentic patterns: using agents that live on other systems through A2A, wrapping an MCP tool as an agent, getting agents from a registry by name, and letting an agent search its own tools."
 tags: [java, langchain4j, ai, A2A]
 author: Loïc
 draft: true
@@ -82,7 +82,7 @@ If the remote task stops because it needs input from a user, the agentic system 
 
 MCP is for tools, A2A is for agents: you call the plumber, you don't call the wrench. But sometimes, the step you need in your workflow is exactly one tool. Writing an AI agent whose only job is to call that tool is a waste of tokens.
 
-That's what `McpAgent` does. It wraps a single MCP tool as a non-AI agent. The inputs from the scope become the tool arguments, and the tool result becomes the output. No model involved.
+`McpAgent` avoids that. It wraps a single MCP tool as a non-AI agent: the inputs from the scope become the tool arguments, and the tool result becomes the output.
 
 ```xml
 <dependency>
@@ -169,7 +169,7 @@ Three things to remember, only three:
 
 1. A2A agents and MCP tools fit in your workflows like local agents. Add the right module, and always set a name, a description and a resolution timeout.
 2. Card headers and message authentication are configured separately. Don't compute per-request credentials at build time.
-3. The registry gives you agents by name. It doesn't choose them for you.
+3. The registry gives you agents by name, and you decide which workflow or supervisor uses them.
 
 There's no puppy demo for this one either. <!-- TODO(Loïc): link a demo branch if you add one. --> The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) has more examples, and if you want the A2A side from scratch, my [A2A introduction](/posts/from-lonely-agents-to-talking-teams-an-introduction-to-a2a/) builds both a server and a client with Quarkus.
 

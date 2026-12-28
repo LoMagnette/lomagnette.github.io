@@ -11,7 +11,7 @@ In [the last article of the series](/posts/agents-in-production-observability-mo
 
 <!-- TODO(Loïc): a personal opener would fit here, e.g. a project where a half-finished process left data in a weird state. -->
 
-Picture the Barkville rescue workflow. Dig books the digger, Zoom reserves the rescue van, and then Doc fails because the radio is down. The workflow throws an exception. Great. But the digger is still booked and the van is still reserved, and nobody will use them. In a real system, that's money taken from an account, an email sent, a stock reserved.
+Picture the Barkville rescue workflow. Dig books the digger, Zoom reserves the rescue van, and then Doc fails because the radio is down. The workflow throws an exception. Great. But the digger is still booked and the van is still reserved, and nobody will use them. In a real system, that's money taken from an account or stock reserved for an order that will never ship.
 
 So in this one, we'll look at how LangChain4j can undo those actions, how it deals with agents that are just not there, and the listener hooks added since my talk that tell you what your system skipped and what it cost.
 
@@ -65,7 +65,7 @@ A few more:
 
 - Only tool calls with a compensating action are covered. Whatever a non-AI agent did, LangChain4j can't undo it for you.
 - If a compensation fails, it's logged as a warning and the others still run. There's no retry. Make your compensations simple and idempotent.
-- Once a run succeeded, there's nothing left to roll back. Compensation only covers the run in progress.
+- Compensation only covers the run in progress. Once a run succeeded, there's nothing left to roll back.
 - With parallel or async agents, "newest first" means in the order the tool calls finished, not the order you declared the agents.
 
 ### Why 1.25.1 matters
@@ -164,7 +164,7 @@ Three things to remember, only three:
 
 1. Compensation is the saga pattern for tools: `@CompensateFor` next to the tool, `compensateOnError(true)` on the workflow, and use 1.25.1 or later.
 2. Compensation runs before your error handler. Don't combine it with a retry without thinking about what's already been undone.
-3. Give your activation conditions a description and plug in `onAgentSkipped`. The question you'll ask the most is "why didn't this agent run?", and now you can answer it.
+3. Give your activation conditions a description and plug in `onAgentSkipped`. When an agent didn't run, the event tells you why.
 
 If you want to go further, the [agentic tutorial](https://docs.langchain4j.dev/tutorials/agents/) has a section on compensation. Same warning as last time: it follows the main branch, so it already mentions rollbacks you can refuse, which 1.25.1 doesn't have.
 
