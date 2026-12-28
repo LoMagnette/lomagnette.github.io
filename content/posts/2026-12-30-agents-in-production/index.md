@@ -5,17 +5,17 @@ tags: [java, langchain4j, ai]
 author: Loïc
 draft: true
 ---
-<!-- TODO(Loïc): add a cover image (image: ...) -->
+<!-- TODO(Loïc): add a cover image (image: agents-in-production-cover.jpg) and remove draft: true -->
 
 ## The Demo Works. Now What?
 
 Not long ago, a client asked me to build an AI agent. The job: read an Excel file, do some computation, write another Excel file. I was like, "Hey, you don't need an agent for that. We can write code." And they said, "Yeah, but can we try with an agent?" They're the client, so I said yes. But please, don't do that.
 
-I'm starting with that story because this article is about the unglamorous part of agentic systems. Over this series, we went through a lot of patterns: [peer-to-peer and blackboard](/posts/when-the-state-is-the-boss-peer-to-peer-and-blackboard-agents-with-langchain4j/), [voting and debate](/posts/agent-democracy-voting-and-debate-patterns-with-langchain4j/), [BDI and custom planners](/posts/beliefs-desires-intentions-bdi-agents-and-custom-planners-with-langchain4j/), and before that, [the workflows, goal-oriented planning and the supervisor](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/). They make great demos. But once a system leaves your laptop, other questions show up. What is it doing right now? Why is it so slow? Why did this month's bill double? What happens when the model drops a call at 3 a.m.?
+I'm starting with that story because this article is about the unglamorous part of agentic systems. Over this series, we went through a lot of patterns: first [the workflows, goal-oriented planning and the supervisor](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/), then [peer-to-peer and blackboard](/posts/when-the-state-is-the-boss-peer-to-peer-and-blackboard-agents-with-langchain4j/), [voting and debate](/posts/agent-democracy-voting-and-debate-patterns-with-langchain4j/), and [BDI and custom planners](/posts/beliefs-desires-intentions-bdi-agents-and-custom-planners-with-langchain4j/). They make great demos. But once a system leaves your laptop, other questions show up. What is it doing right now? Why is it so slow? Why did this month's bill double? What happens when the model drops a call at 3 a.m.?
 
-This article comes from the second half of my three-hour Devoxx deep dive on LangChain4j. It's the toolbox I reach for once a system has to run for real: seeing inside it, paying less, surviving failures, scaling out, and writing less code. All the examples come from the [demo repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026), where a team of rescue puppies handles the missions. No cats. I'm a dog person.
+This article comes from the second half of my [three-hour Devoxx deep dive on LangChain4j](https://www.youtube.com/watch?v=IXcQYp51PLM). It's the toolbox I reach for once a system has to run for real: seeing inside it, paying less, surviving failures, scaling out, and writing less code. All the examples come from the [demo repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026), where a team of rescue puppies handles the missions. No cats. I'm a dog person.
 
-The code targets `langchain4j` 1.22.0 and `langchain4j-agentic` 1.22.0-beta32. The agentic module is still in beta, so names can move between releases.
+The code targets `langchain4j-agentic` 1.25.0-beta35, like the rest of the series. The agentic module is still in beta, so names can move between releases.
 
 ## See It: Listeners, Monitors and a Free HTML Report
 
@@ -305,20 +305,17 @@ A few last things that didn't fit anywhere else, but that I didn't want to leave
 
 ### Check your dependencies
 
-The workflows (sequence, loop, parallel, conditional, parallel mapper), the supervisor and everything in this article live in `langchain4j-agentic`. The planners from this series (goal-oriented, peer-to-peer, blackboard, voting, debate, BDI) live in `langchain4j-agentic-patterns`. If a planner class can't be found, check your POM first.
+The workflows (sequence, loop, parallel, conditional, parallel mapper), the supervisor and everything in this article live in `langchain4j-agentic`. If that's all you use, it's the only dependency you need:
 
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-agentic</artifactId>
-    <version>1.22.0-beta32</version>
-</dependency>
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-agentic-patterns</artifactId>
-    <version>1.22.0-beta32</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
+
+The planners from this series (goal-oriented, peer-to-peer, blackboard, voting, debate, BDI) live in `langchain4j-agentic-patterns`. That module pulls `langchain4j-agentic` with it, so if you use a planner, declare `langchain4j-agentic-patterns` instead. If a planner class can't be found, check your POM first.
 
 ### Use your framework's integration
 
@@ -334,13 +331,11 @@ If tomorrow your bank offers you an AI agent to manage your money, would you let
 
 ### Watch the docs
 
-This module moves fast. I already told you in the [voting and debate article](/posts/agent-democracy-voting-and-debate-patterns-with-langchain4j/) about the release that landed right before my talk. And right after my talk, Mario showed a router that asks a decision model which agent to call instead of using a lambda. The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) is the page to check regularly. Two things I haven't dug into yet but you'll find there: an A2A integration to call agents running on other systems (if A2A is new to you, I wrote [an introduction to A2A](/posts/from-lonely-agents-to-talking-teams-an-introduction-to-a2a/)), and a recent agent registry to pick agents from.
-
-<!-- TODO(Loïc): check whether the decision-model router and agent registry have doc pages worth linking. -->
+This module moves fast. I already told you in the [voting and debate article](/posts/agent-democracy-voting-and-debate-patterns-with-langchain4j/) about the release that landed right before my talk. And right after my talk, Mario showed a router that asks a decision model which agent to call instead of using a lambda. The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) is the page to check regularly. You'll also find an A2A integration to call agents running on other systems (if A2A is new to you, I wrote [an introduction to A2A](/posts/from-lonely-agents-to-talking-teams-an-introduction-to-a2a/)) and an agent registry to pick agents from. That router, the registry and the other features that landed after my talk deserve more than a paragraph, so they'll get their own follow-up article.
 
 ## Wrap Up
 
-That's the end of the series. If you followed all of it, thank you. We went from the [workflows](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/), to agents driven by a [shared state](/posts/when-the-state-is-the-boss-peer-to-peer-and-blackboard-agents-with-langchain4j/), to agents that [vote and debate](/posts/agent-democracy-voting-and-debate-patterns-with-langchain4j/), to [beliefs, desires and intentions and our own planners](/posts/beliefs-desires-intentions-bdi-agents-and-custom-planners-with-langchain4j/), and finally to what it takes to run all that for real.
+That's the end of the series on the talk itself. If you followed all of it, thank you. We went from the [workflows](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/), to agents driven by a [shared state](/posts/when-the-state-is-the-boss-peer-to-peer-and-blackboard-agents-with-langchain4j/), to agents that [vote and debate](/posts/agent-democracy-voting-and-debate-patterns-with-langchain4j/), to [beliefs, desires and intentions and our own planners](/posts/beliefs-desires-intentions-bdi-agents-and-custom-planners-with-langchain4j/), and finally to what it takes to run all that for real.
 
 Three things to remember, only three:
 
@@ -348,6 +343,6 @@ Three things to remember, only three:
 2. Make cost and failure explicit: choose the model per call, bound your retries with a counter, and use `optional` for inputs that may legitimately be missing.
 3. Start with workflows, and remember that not everything needs to be an agent. My client's Excel file still doesn't need one. Sometimes good old Java code is the right answer.
 
-All the code is in the [demo repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026), including a `declarative-api` branch with the annotation version of every demo. It runs on a local model, so no API key and no tokens to pay. Go play with it, and if you build a planner of your own, Mario would love a pull request to `langchain4j-agentic-patterns`.
+All the code is in the [demo repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026), including a `declarative-api` branch with the annotation version of every demo. It runs on a local model, so no API key and no tokens to pay. Go play with it, and if you build a planner of your own, Mario would love a pull request to `langchain4j-agentic-patterns`. If you want to see it all live, the [recording of the Devoxx session](https://www.youtube.com/watch?v=IXcQYp51PLM) is on YouTube, and the [slides](https://speakerdeck.com/magnette/devoxxbe-from-ai-to-agent-a-field-guide-to-agentic-patterns-in-langchain4j) are online too.
 
 And if you attended a talk recently, mine or anyone else's, please take a minute to give feedback to the speaker. We give the same talk many times, and your feedback is what makes the next one better.
