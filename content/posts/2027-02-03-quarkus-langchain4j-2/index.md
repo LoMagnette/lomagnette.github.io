@@ -55,7 +55,7 @@ public class NightPhone {
 
 Yes, `native`. The keyword Java has had since forever, the one you probably only saw in JNI code. A native method has no body, and here, the extension provides that body at build time. And despite the title, it has nothing to do with GraalVM native images.
 
-Why is that interesting? Because your AI service is now a real CDI bean. You can inject other beans in it, use `@PostConstruct`, put interceptors like `@Transactional` on the AI method, and write normal methods next to it. With an interface, that code had to live in another bean that called the AI service.
+That makes your AI service a real CDI bean. You can inject other beans in it, use `@PostConstruct`, put interceptors like `@Transactional` on the AI method, and write normal methods next to it. With an interface, that code had to live in another bean that called the AI service.
 
 The rules, enforced at build time:
 
@@ -65,7 +65,7 @@ The rules, enforced at build time:
 - The default scope is `@RequestScoped`.
 - Call a native method on an instance you created with `new`, and you get an `IllegalStateException`. It only works on the bean the container gives you.
 
-Is the interface form dead? No. If your AI service is just a prompt and a method, the interface is still shorter. I'd use a class when the service needs other beans or extra logic around the model call.
+You might say, "Yeah, okay, but is the interface form dead?" No. If your AI service is just a prompt and a method, the interface is still shorter. I'd use a class when the service needs other beans or extra logic around the model call.
 
 ## Agents as Beans
 
@@ -104,9 +104,9 @@ Then you inject it like any other bean:
 DucklingSearch search;
 ```
 
-No `AgenticServices` builder, no wiring code. The extension discovers the agents at build time from the LangChain4j annotations you already know: `@Agent`, `@SequenceAgent`, `@LoopAgent`, `@SupervisorAgent`, `@PlannerAgent`, `@Decide` and the others.
+You don't write any builder or wiring code. The extension discovers the agents at build time from the LangChain4j annotations you already know: `@Agent`, `@SequenceAgent`, `@LoopAgent`, `@SupervisorAgent`, `@PlannerAgent`, `@Decide` and the others.
 
-Look at the exit condition. It's an instance method, and it uses an injected bean. That's exactly the limitation I complained about. Helper methods can also use interceptors, so a `@Transactional` activation condition is possible, even if I'd think twice before putting a database call in something that can be evaluated several times per run.
+Look at the exit condition. It's an instance method, and it uses an injected bean. That's exactly the limitation I mentioned in the series. Helper methods can also use interceptors, so a `@Transactional` activation condition is possible, even if I'd think twice before putting a database call in something that can be evaluated several times per run.
 
 A few more things to know:
 
@@ -129,7 +129,7 @@ This is the other big feature, and it comes as a new extension:
 </dependency>
 ```
 
-The problem is one you know if you've built a chatbot that people actually use. The conversation grows, the chat memory grows with it, and one day you hit the context window of the model. Until then, the usual answer was a message window: keep the last twenty messages and forget the rest. Like a goldfish going around its bowl, the bot forgets what you told it ten minutes ago.
+The problem is one you know if you've built a chatbot that people actually use. The conversation grows, the chat memory grows with it, and one day you hit the context window of the model. Until now, the usual answer was a message window: keep the last twenty messages and forget the rest. Like a goldfish going around its bowl, the bot forgets what you told it ten minutes ago.
 
 Compaction keeps the full history in the `ChatMemoryStore`, and only reduces what's sent to the model, to fit a token budget. The minimum configuration is the size of the context window:
 
@@ -198,7 +198,7 @@ There's no migration guide for the extension, so don't look for one. The good ne
 - `@Tool(description = ...)` is supported, and tools are found on overridden and abstract methods.
 - A rename to watch: `quarkus-langchain4j-chat-scopes-websocket` becomes `quarkus-langchain4j-chat-routes-websocket`.
 
-LangChain4j 1.25 also brings the decision agents and the new planners I wrote about in my [decision agents article](/posts/yes-no-or-maybe-decision-agents-routers-and-cascades-with-langchain4j/), so 2.1 is the version I'd target if you want those.
+The decision agents and planners from my [decision agents article](/posts/yes-no-or-maybe-decision-agents-routers-and-cascades-with-langchain4j/) are already in 2.0, since they arrived before LangChain4j 1.24. My follow-up articles target LangChain4j 1.25.1, so 2.1 gets you closer to what I used. If you rely on compensation, check that the final 2.1 ships 1.25.1 or later.
 
 ## Wrap Up
 
