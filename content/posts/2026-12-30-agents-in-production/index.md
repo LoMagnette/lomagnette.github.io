@@ -142,7 +142,7 @@ One caveat to keep in mind. Your classifier is now a cost decision as well as a 
 
 ## Survive Failures: Optional Agents and Bounded Retries
 
-Models are non-deterministic, and they'll fail. Probably in production, not on your laptop, because that would be no fun. The basics are in the [error handling section of the first article](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/): an error handler returns `retry()`, `result(...)` or `throwException()`. Here I want to go a bit further, with two tools that look alike but answer different questions.
+Models are non-deterministic, and they'll fail. Probably in production, not on your laptop, because that would be no fun. The basics are in the [error handling section of the first article](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/): an error handler returns `retry()`, `result(...)` or `throwException()`. Here I want to go a bit further, with two tools: one for when an input is missing, and one for when a call fails.
 
 ### Optional agents: when an input is missing
 
@@ -164,7 +164,7 @@ Two traps here. Give `Injuries` a default value and Doc always has an input, so 
 
 ### Retries: when a call fails
 
-The error handler is for a call that fails: a dropped connection, a timeout, the model that returns broken JSON one time out of ten (if you ever asked a model for JSON, you know). Retrying is often the cheapest fix. But there's a trap: `retry()` runs the agent again, and if it fails again, you end up back in the same handler. A handler that always retries never stops.
+The error handler is for a call that fails: a dropped connection, a timeout, the model that returns broken JSON one time out of ten (if you ever asked a model for JSON, you know). Retrying is often the cheapest fix. But be careful: `retry()` runs the agent again, and if it fails again, you end up back in the same handler. A handler that always retries never stops.
 
 So keep a counter:
 
