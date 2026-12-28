@@ -41,7 +41,7 @@ public class NightPhone {
     MissionRepository missions;
 
     @SystemMessage("You answer the Barkville night phone.")
-    @UserMessage("{question}")
+    @UserMessage("\{question}")
     @Transactional
     public native String answer(@MemoryId String callerId, String question);
 
