@@ -208,4 +208,6 @@ Three things to remember, only three:
 2. AI services and agents can now be CDI classes with `native` methods. Helpers become instance methods, so they can use injected beans.
 3. Check your embedding store before you upgrade. Hibernate ORM, Neo4j and Qdrant aren't there yet.
 
-<!-- TODO(Loïc): if you port the Devoxx demo to 2.0, link the branch here. -->The [Quarkus LangChain4j documentation](https://docs.quarkiverse.io/quarkus-langchain4j/dev/) covers all of this, and the [release notes](https://github.com/quarkiverse/quarkus-langchain4j/releases/tag/2.0.0) list every change. If you try the class-based agents, let me know how it goes. I'm curious to see what people do with an exit condition that can inject anything.
+<!-- TODO(Loïc): if you port the Devoxx demo to 2.0, link the branch here. -->
+
+The [Quarkus LangChain4j documentation](https://docs.quarkiverse.io/quarkus-langchain4j/dev/) covers all of this, and the [release notes](https://github.com/quarkiverse/quarkus-langchain4j/releases/tag/2.0.0) list every change. If you try the class-based agents, let me know how it goes. I'm curious to see what people do with an exit condition that can inject anything.
