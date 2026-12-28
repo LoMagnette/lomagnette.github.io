@@ -104,7 +104,7 @@ HtmlReportGenerator.generateReport(monitor, Path.of("human-in-the-loop.html"));
 
 Open that file in a browser and you get two things. First, the topology of your agentic system: which agent contains which, drawn for you. With four agents, you could draw it yourself. With twenty, you'll be happy to have it. Second, the execution: every step and the time spent in it. If someone tells you, "Hey, the system takes five minutes and I don't know why," plug in the monitor and you'll see where the time goes, without setting up Grafana or tracing. It's just a file.
 
-<!-- TODO(Loïc): add a screenshot of the generated HTML report (the one from the human-in-the-loop demo). -->
+![The AgentMonitor HTML report for the human-in-the-loop demo: the topology shows a sequence with Dig, a human approval step and DigActs, with the data flowing between them, and the execution history shows each agent with its duration, tokens, input and output.](agent-report.png)
 
 Let's be honest, it won't replace real observability in production. But for development, for a code review, or for explaining the system to a colleague, it's really useful.
 
