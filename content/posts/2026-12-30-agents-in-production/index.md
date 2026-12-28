@@ -343,5 +343,3 @@ Three things to remember, only three:
 3. Start with workflows, and remember that not everything needs to be an agent. My client's Excel file still doesn't need one. Sometimes good old Java code is the right answer.
 
 All the code is in the [demo repository](https://github.com/LoMagnette/deep-dive-langchain4j-devoxx-2026), including a `declarative-api` branch with the annotation version of every demo. It runs on a local model, so no API key and no tokens to pay. Go play with it, and if you build a planner of your own, Mario would love a pull request to `langchain4j-agentic-patterns`. If you want to see it all live, the [recording of the Devoxx session](https://www.youtube.com/watch?v=IXcQYp51PLM) is on YouTube, and the [slides](https://speakerdeck.com/magnette/devoxxbe-from-ai-to-agent-a-field-guide-to-agentic-patterns-in-langchain4j) are online too.
-
-And if you attended a talk recently, mine or anyone else's, please take a minute to give feedback to the speaker. We give the same talk many times, and your feedback is what makes the next one better.
