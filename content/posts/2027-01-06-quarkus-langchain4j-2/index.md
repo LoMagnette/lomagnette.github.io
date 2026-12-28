@@ -198,7 +198,7 @@ There's no migration guide for the extension, so don't look for one. The good ne
 - `@Tool(description = ...)` is supported, and tools are found on overridden and abstract methods.
 - A rename to watch: `quarkus-langchain4j-chat-scopes-websocket` becomes `quarkus-langchain4j-chat-routes-websocket`.
 
-The decision agents and the new planners, which I'll cover in an upcoming article, are already in 2.0, since they arrived before LangChain4j 1.24. My upcoming articles on LangChain4j agentic target 1.25.1, so 2.1 gets you closer to what I'll use there. If you rely on compensation, check that the final 2.1 ships 1.25.1 or later.
+The decision agents and the new planners are already in 2.0, since they arrived before LangChain4j 1.24. I'll cover them in the coming weeks, with code that targets LangChain4j 1.25.1, so 2.1 gets you closer to that version.
 
 ## Wrap Up
 
