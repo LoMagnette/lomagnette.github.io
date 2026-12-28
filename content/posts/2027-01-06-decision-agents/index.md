@@ -7,11 +7,11 @@ draft: true
 ---
 <!-- TODO(Loïc): add a cover image (image: decision-agents-cover.jpg) and remove draft: true -->
 
-Right after my Devoxx deep dive, Mario Fusco showed something that wasn't in my slides: a router that doesn't use a lambda to pick the next agent, but asks a decision model. I mentioned it in passing in [the last article of the series](/posts/agents-in-production-observability-model-routing-and-resilience-with-langchain4j/) and promised to come back to it. Here we are.
+Right after my Devoxx deep dive, Mario Fusco showed something that wasn't in my slides: a router that doesn't use a lambda to pick the next agent, but asks a decision model. I mentioned it in passing in [the last article of the series](/posts/agents-in-production-observability-model-routing-and-resilience-with-langchain4j/) and promised to come back to it. So here we are.
 
 <!-- TODO(Loïc): a personal opener would fit here, e.g. a moment where you only needed a yes or no from a model and got a paragraph instead. -->
 
-This article covers the features that landed in the agentic module after the talk and that all revolve around one idea: sometimes you don't want a model to write text, you want it to decide. We'll look at decision agents, then at the three planners built on top of them: the decision router, the confidence cascade and the decision scheduler.
+Everything here landed in the agentic module after the talk, and it all revolves around one idea: sometimes you don't want a model to write text, you want it to decide. We'll look at decision agents, then at the three planners built on top of them: the decision router, the confidence cascade and the decision scheduler.
 
 If agents, the `AgenticScope` and planners are new to you, start with [my introduction to LangChain4j agentic workflows](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/). I'll assume you've read it.
 
@@ -19,9 +19,9 @@ The code targets `langchain4j-agentic` 1.25.1-beta35. Everything in this article
 
 ## Why a Decision Model?
 
-Every time I wanted a decision from an LLM in the series, I did the same thing: ask a chat model, have it return an enum, and hope it doesn't answer "Hurt" when I expected "hurt". It works. But a chat model writes text, and parsing text is not the same as deciding.
+Every time I wanted a decision from an LLM in the series, I did the same thing: ask a chat model, have it return an enum, and hope it doesn't answer "Hurt" when I expected "hurt". It works, but you're still asking a model that writes text to pick from a list, and you never know how sure it was.
 
-A decision model is a different kind of model. You give it a question and the possible answers, and it gives you back an answer with a probability. No prose, no JSON to parse, no "As an AI, I think the answer is probably yes".
+A decision model is a different kind of model. You give it a question and the possible answers, and it gives you back an answer with a probability. There's no text to parse, so you won't get "As an AI, I think the answer is probably yes".
 
 Two providers ship one in 1.25:
 
@@ -132,7 +132,7 @@ It's still one call to the decision model, just with more questions in it. A swo
 
 Two things to know. In threshold mode, the answer can be an empty map: no agent was relevant enough. That's not an error, so check for it. And note the `() ->`: a planner instance can only be used once, so always pass a supplier.
 
-The router existed in a first form when I gave the talk, but it changed a lot since. The most useful change: it now respects activation conditions. If only one agent is active, it's invoked directly, without asking the model anything. And if none is, no call is made at all. Free decisions are the best ones.
+The router existed in a first form when I gave the talk, but it changed a lot since. The most useful change: it now respects activation conditions. If only one agent is active, it's invoked directly, without asking the model anything. And if none is, no call is made at all.
 
 ## The Confidence Cascade: Start Cheap, Escalate When Needed
 
@@ -218,7 +218,7 @@ Use one when the answer is a choice from a closed list and you care about how su
 
 Don't use one when you need text, reasoning you can show to a user, or a tool call. And don't use one when good old Java can decide. If the category is already in the scope as an enum, a lambda costs nothing and never hallucinates.
 
-Also, remember that a decision model is one more model to run and to pay for. The router and the scheduler call it on every run, the scheduler on every step, and the cascade between every tier. Tokens are not free, and neither are decisions.
+Also, remember that a decision model is one more model to run and to pay for. The router calls it on every run, the scheduler on every step, and the cascade between every tier. Tokens are not free.
 
 ## Wrap Up
 

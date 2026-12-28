@@ -11,7 +11,7 @@ In every demo of my Devoxx deep dive, all the puppies lived in the same JVM. Tha
 
 <!-- TODO(Loïc): a personal opener would fit here, e.g. a client with several teams building agents separately. -->
 
-The agentic module can mix local agents with agents that live elsewhere, and treat them all the same way. Most of it already existed when I gave the talk, but I didn't have time to show it, and it improved a lot since. This article covers A2A agents, MCP tools as agents, the agent registry, and tool search.
+The agentic module can mix local agents with agents that live elsewhere, and treat them all the same way. Most of it already existed when I gave the talk, but I didn't have time to show it, and it improved a lot since. Let's go through A2A agents, MCP tools as agents, the agent registry, and tool search.
 
 The code targets `langchain4j-agentic` 1.25.1-beta35.
 
@@ -76,11 +76,11 @@ The messages themselves are configured separately, with `clientCustomizer(...)` 
 
 ### When the remote agent needs a human
 
-The nice surprise: if the remote task stops because it needs input from a user, the agentic system suspends, like with a [human-in-the-loop](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/) step. When you provide the answer later, it's sent back to the remote agent as a continuation. A task that fails, is cancelled or rejected on the other side throws an exception, and your error handler takes over.
+If the remote task stops because it needs input from a user, the agentic system suspends, like with a [human-in-the-loop](/posts/langchain4j-agentic-workflows-from-ai-calls-to-multi-agent-systems-in-java/) step. When you provide the answer later, it's sent back to the remote agent as a continuation. A task that fails, is cancelled or rejected on the other side throws an exception, and your error handler takes over.
 
 ## MCP Tools as Agents
 
-MCP is for tools, A2A is for agents. As I said in my A2A introduction: you call the plumber, not the wrench. But sometimes, the step you need in your workflow is exactly one tool. Writing an AI agent whose only job is to call that tool is a waste of tokens.
+MCP is for tools, A2A is for agents: you call the plumber, you don't call the wrench. But sometimes, the step you need in your workflow is exactly one tool. Writing an AI agent whose only job is to call that tool is a waste of tokens.
 
 That's what `McpAgent` does. It wraps a single MCP tool as a non-AI agent. The inputs from the scope become the tool arguments, and the tool result becomes the output. No model involved.
 
@@ -136,12 +136,12 @@ public interface StyleEditorFromRegistry {
 }
 ```
 
-One thing that surprised me: no planner picks from the registry automatically. The registry gives you agents, and you decide where they go. If you want a supervisor to choose among all registered agents, you pass them all as sub-agents.
+Be aware that no planner picks from the registry automatically. The registry gives you agents, and you decide where they go. If you want a supervisor to choose among all registered agents, you pass them all as sub-agents.
 
 A few things to know:
 
 - With `@RegistryAgent`, only the name counts. The method signature is ignored, and the inputs and output key are those of the registered agent.
-- An unknown name throws when the system is built. Better than at 3 a.m.
+- An unknown name throws when the system is built, so you find out at startup, not in the middle of a run.
 - Two registries exposing the same name make `AgentsRegistry.get()` fail.
 - The agent arrives already built, so you can't add an activation condition to it.
 
@@ -171,6 +171,6 @@ Three things to remember, only three:
 2. Card headers and message authentication are configured separately. Don't compute per-request credentials at build time.
 3. The registry gives you agents by name. It doesn't choose them for you.
 
-None of this was in my Devoxx demos. <!-- TODO(Loïc): link a demo branch if you add one. --> The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) has more examples, and if you want the A2A side from scratch, my [A2A introduction](/posts/from-lonely-agents-to-talking-teams-an-introduction-to-a2a/) builds both a server and a client with Quarkus.
+There's no puppy demo for this one either. <!-- TODO(Loïc): link a demo branch if you add one. --> The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) has more examples, and if you want the A2A side from scratch, my [A2A introduction](/posts/from-lonely-agents-to-talking-teams-an-introduction-to-a2a/) builds both a server and a client with Quarkus.
 
 In the next and last follow-up, we'll look at systems that run for a long time: saving the scope, resuming after a restart, sharing context between agents, and streaming.

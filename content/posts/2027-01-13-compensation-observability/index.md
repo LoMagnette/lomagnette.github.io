@@ -13,7 +13,7 @@ In [the last article of the series](/posts/agents-in-production-observability-mo
 
 Picture the Barkville rescue workflow. Dig books the digger, Zoom reserves the rescue van, and then Doc fails because the radio is down. The workflow throws an exception. Great. But the digger is still booked and the van is still reserved, and nobody will use them. In a real system, that's money taken from an account, an email sent, a stock reserved.
 
-This article covers how LangChain4j can undo those actions, how it deals with agents that are just not there, and the listener hooks added since my talk that tell you what your system skipped and what it cost.
+So in this one, we'll look at how LangChain4j can undo those actions, how it deals with agents that are just not there, and the listener hooks added since my talk that tell you what your system skipped and what it cost.
 
 The code targets `langchain4j-agentic` 1.25.1-beta35. That patch release matters for compensation, I'll explain why below.
 
@@ -39,7 +39,7 @@ public class Bookings {
 }
 ```
 
-The compensating method either takes the same parameters as the tool, or a single `ToolExecution`, which gives you the original request and the result. I prefer the second one: most of the time, you need what the tool returned (an id, a reference) to undo it. The link is checked when the agent is built, so a typo in the tool name fails fast.
+The compensating method either takes the same parameters as the tool, or a single `ToolExecution`, which gives you the original request and the result. I'd go for the second one: most of the time, you need what the tool returned (an id, a reference) to undo it. The link is checked when the agent is built, so a typo in the tool name fails fast.
 
 Then, in the agentic module, you switch compensation on for a workflow:
 
@@ -53,13 +53,13 @@ RescueMission mission = AgenticServices.sequenceBuilder(RescueMission.class)
 
 Or with the declarative API, `@SequenceAgent(compensateOnError = true, ...)`. The flag exists on every workflow annotation and builder, and on the supervisor too.
 
-Now, when Doc fails, LangChain4j runs `cancelVan`, then `cancelDigger`: every compensable tool call made during this run, across all agents, newest first. The exception still reaches you. Compensation cleans up, it doesn't pretend the failure didn't happen.
+Now, when Doc fails, LangChain4j runs `cancelVan`, then `cancelDigger`: every compensable tool call made during this run, across all agents, newest first. Then the exception still reaches you, so you know the rescue failed.
 
 ### The traps
 
-This one surprised me, so please read it twice: compensation runs before your error handler. If your handler returns `retry()` or a fallback `result(...)`, the workflow continues, but the bookings are already cancelled. And `retry()` only runs the failing agent again, not the ones before it. So if you combine compensation with a recovering error handler, you'll get a successful workflow with nothing booked.
+Please be careful with this one: compensation runs before your error handler. If your handler returns `retry()` or a fallback `result(...)`, the workflow continues, but the bookings are already cancelled. And `retry()` only runs the failing agent again, not the ones before it. So if you combine compensation with a recovering error handler, you'll get a successful workflow with nothing booked.
 
-It goes further. When a tool fails inside an agent, the default behavior is to send the error to the model so it can try something else. The agent doesn't fail. But compensation is triggered by the tool error itself. So everything compensable that ran before is undone, and the workflow can still end successfully.
+And there's a second case. When a tool fails inside an agent, the default behavior is to send the error to the model so it can try something else. The agent doesn't fail. But compensation is triggered by the tool error itself. So everything compensable that ran before is undone, and the workflow can still end successfully.
 
 A few more:
 
@@ -110,7 +110,7 @@ public class SkipListener implements AgentListener {
 }
 ```
 
-There are two reasons you'll see: an activation condition that was false, with its description, or a missing argument on an optional agent, with the name of the argument. That's why I always give my activation conditions a description now: `activationCondition("someone is hurt", scope -> ...)`. With the one-argument version, the reason says `<unknown>`. Good luck debugging that at 3 a.m.
+There are two reasons you'll see: an activation condition that was false, with its description, or a missing argument on an optional agent, with the name of the argument. So please give your activation conditions a description: `activationCondition("someone is hurt", scope -> ...)`. With the one-argument version, the reason says `<unknown>`, and that won't help you much.
 
 The reason is a plain string, not an enum, so don't build logic on its exact text. And the branches a conditional workflow didn't pick are not reported as skipped. Only an agent's own activation condition triggers the hook.
 
@@ -156,7 +156,7 @@ The `AgentMonitor` report I showed in the last article picked up all of this. Si
 
 <!-- TODO(Loïc): a screenshot of a report with a skipped agent would be useful here. -->
 
-It's still not a replacement for real tracing in production. But when someone tells me "Doc never answers", a greyed-out row saying "activation condition is false: someone is hurt" ends the investigation pretty fast.
+It's still not a replacement for real tracing in production. But if someone tells you "Doc never answers", a greyed-out row saying "activation condition is false: someone is hurt" ends the investigation pretty fast.
 
 ## Wrap Up
 
@@ -166,6 +166,6 @@ Three things to remember, only three:
 2. Compensation runs before your error handler. Don't combine it with a retry without thinking about what's already been undone.
 3. Give your activation conditions a description and plug in `onAgentSkipped`. The question you'll ask the most is "why didn't this agent run?", and now you can answer it.
 
-The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) has a section on compensation. Be careful, the docs follow the main branch and sometimes describe features that aren't released yet, like rollbacks you can refuse. Check them against the version you use.
+If you want to go further, the [agentic tutorial](https://docs.langchain4j.dev/tutorials/agents/) has a section on compensation. Same warning as last time: it follows the main branch, so it already mentions rollbacks you can refuse, which 1.25.1 doesn't have.
 
 In the next article, we'll look at agents that don't live in your JVM: A2A agents, MCP tools wrapped as agents, and the agent registry.

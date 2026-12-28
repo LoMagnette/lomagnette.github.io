@@ -179,6 +179,6 @@ That's the end of the follow-ups. Three things to remember, only three:
 2. Suspending is a `SuspendedResponse`, resuming is the same call with the same memory id. Do both on the same node.
 3. Shared context, summarization and scored responses all cost an extra model call. Use the scope when one value is enough.
 
-None of this was in my Devoxx demos. <!-- TODO(Loïc): link a demo branch if you add one. --> The [agentic tutorial in the LangChain4j documentation](https://docs.langchain4j.dev/tutorials/agents/) covers persistence in more detail. Same warning as before: when I wrote this, the docs already described features of the next release, like checkpoints and an in-memory store. Check them against your version.
+<!-- TODO(Loïc): link a demo branch if you add one. -->Persistence has a lot more options than I could fit here, and the [agentic tutorial](https://docs.langchain4j.dev/tutorials/agents/) goes into more detail. Same warning as before: when I wrote this, the docs already described features of the next release, like checkpoints and an in-memory store. Check them against your version.
 
 And if you made it through the series and the follow-ups, thank you. If you build something with these, I'd love to hear about it. Come chat with me on social media, or at the next BeJUG meetup.
